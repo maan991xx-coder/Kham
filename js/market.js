@@ -1,24 +1,24 @@
-/* Tadweer — the data model for "تدوير صناعي" in North Al Sharqiyah.
-   Plain data + small helpers, no DOM. Everything marked demo:true is an example (shown with the tag "مثال"). */
+/* Tadweer — the data model for "تدوير صناعي": a retail market for leftover raw materials in North Al Sharqiyah.
+   Plain data + small helpers, no DOM. Everything marked demo:true is an example (shown with the tag "مثال").
 
+   Price the buyer pays = material price + transport + operator commission (COMMISSION, proposed). */
 (function () {
   "use strict";
   const { L, store } = TDL;
 
-  /* ---------- the truth counter: filled by the team during the 8-week field pilot ----------
-     Edit these numbers by hand as the pilot goes. They start at zero on purpose. */
-  const TRUTH = { sites: 0, tonnes: 0, requests: 0, loads: 0, updated: "" };
+  /* ---------- the operator's commission (proposed: 6%, could be 10%) — one constant used everywhere ---------- */
+  const COMMISSION = 0.06;
+  const COMMISSION_ALT = 0.1;
 
-  /* ---------- the six wilayat of North Al Sharqiyah (schematic map coordinates) ---------- */
+  /* ---------- the six wilayat of North Al Sharqiyah ---------- */
   const WIL = [
-    { k: "MUD", ar: "المضيبي", en: "Al Mudhaibi", noteAr: "ومعها سناو", noteEn: "incl. Sinaw", x: 120, y: 205 },
-    { k: "IBR", ar: "إبراء", en: "Ibra", x: 330, y: 150 },
-    { k: "DIM", ar: "دماء والطائيين", en: "Dima Wa Al Taiyyin", x: 380, y: 55 },
-    { k: "QAB", ar: "القابل", en: "Al Qabil", x: 420, y: 215 },
-    { k: "BID", ar: "بدية", en: "Bidiyah", x: 500, y: 290 },
-    { k: "WBK", ar: "وادي بني خالد", en: "Wadi Bani Khalid", x: 535, y: 165 }
+    { k: "MUD", ar: "المضيبي", en: "Al Mudhaibi", noteAr: "ومعها سناو", noteEn: "incl. Sinaw" },
+    { k: "IBR", ar: "إبراء", en: "Ibra" },
+    { k: "DIM", ar: "دماء والطائيين", en: "Dima Wa Al Taiyyin" },
+    { k: "QAB", ar: "القابل", en: "Al Qabil" },
+    { k: "BID", ar: "بدية", en: "Bidiyah" },
+    { k: "WBK", ar: "وادي بني خالد", en: "Wadi Bani Khalid" }
   ];
-  const SINAW = { ar: "سناو", en: "Sinaw", x: 70, y: 285 };
   const wil = (k) => WIL.find((w) => w.k === k) || WIL[0];
   const wilName = (k) => L(wil(k).ar, wil(k).en);
 
@@ -40,8 +40,8 @@
     return (_km[key] = d[b]);
   }
 
-  /* ---------- transport: priced per trip (estimate, to be updated from a survey of 5 local truck owners) ---------- */
-  const TRUCK_T = 20; // a typical tipper load
+  /* ---------- transport: priced per trip for a ~20 t tipper (estimate, to be updated from a survey of local truck owners) ---------- */
+  const TRUCK_T = 20;
   const BANDS = [
     { k: "near", max: 20, trip: 25, ar: "أقل من 20 كم", en: "Under 20 km" },
     { k: "mid", max: 50, trip: 40, ar: "20–50 كم", en: "20–50 km" },
@@ -51,98 +51,119 @@
   function trip(d) {
     const b = BANDS.find((x) => d <= x.max);
     const price = b.k === "far" ? Math.max(60, round5(d * 1.1)) : b.trip;
-    const verdict = d <= 35 ? "ok" : d <= 50 ? "edge" : "far";
-    return { km: d, band: b, price, perT: price / TRUCK_T, verdict };
+    return { km: d, band: b, price, perT: price / TRUCK_T };
   }
 
-  /* ---------- fixed fees (proposed). No subscriptions, no percentage, nothing per tonne. ---------- */
-  const FEES = [
-    { k: "listing", omr: 5, ar: "عرض مادة موثّق", en: "Verified listing", perAr: "لكل عرض", perEn: "per listing", whyAr: "نزور الموقع، نصوّر الكومة، نسجّل الموقع (GPS)، ونقدّر الكمية.", whyEn: "We visit, photograph the pile, record GPS and estimate the quantity." },
-    { k: "cert", omr: 5, ar: "ورقة إخراج", en: "Removal certificate", perAr: "لكل حمولة", perEn: "per load", whyAr: "تثبت إن المادة طلعت، ولمن، وكم. صاحب الموقع يحتاجها قدّام الجهات.", whyEn: "Proves the material left, to whom and how much. The site owner needs it for the authorities." },
-    { k: "haul", omr: 5, ar: "تنسيق النقل", en: "Transport coordination", perAr: "لكل حمولة", perEn: "per load", whyAr: "نجيب شاحنة قريبة، ونستفيد من الشاحنات اللي ترجع فاضية.", whyEn: "We find a nearby truck, including trucks returning empty." },
-    { k: "file", omr: 50, ar: "ملف المواد للمستثمر", en: "Materials file for an investor", perAr: "لكل ملف", perEn: "per file", whyAr: "الكميات الموجودة فعلاً، ومكانها، ومسافتها، وجودتها.", whyEn: "The quantities that really exist, where, how far, and their quality." }
-  ];
+  /* small quantities ride the operator's shared delivery: many buyers on one truck route.
+     Your share = the per-tonne truck price × SHARE (trucks are not always full, plus loading bags), with a small minimum per drop. */
+  const SHARE = 1.3;
+  const MIN_DROP = 1.5; // OMR
+  function delivery(d, t) {
+    const tr = trip(d);
+    if (t >= TRUCK_T) { const trips = Math.ceil(t / TRUCK_T); return { mode: "truck", trips, cost: trips * tr.price, perT: (trips * tr.price) / t, trip: tr }; }
+    const perT = tr.perT * SHARE;
+    return { mode: "shared", trips: 0, cost: Math.max(MIN_DROP, perT * t), perT, trip: tr };
+  }
 
-  /* ---------- materials (simple names) ----------
-     price: typical price at the seller's site, OMR per tonne — estimates, to be replaced by real quotes. */
+  /* price of t tonnes from a listing delivered to a wilayat: material + transport + commission */
+  function price(listing, t, toWil) {
+    const d = km(listing.wil, toWil || listing.wil);
+    const material = listing.price * t;
+    const dl = delivery(d, t);
+    const commission = (material + dl.cost) * COMMISSION;
+    const total = material + dl.cost + commission;
+    return { t, km: d, material, transport: dl.cost, commission, total, perT: t ? total / t : 0, perKg: t ? total / t / 1000 : 0, mode: dl.mode, trips: dl.trips };
+  }
+
+  /* ---------- materials ----------
+     price: typical price at the seller's site (OMR/t), newPrice: what a buyer pays today for a comparable NEW material, delivered (OMR/t).
+     All rough estimates, to be replaced by real quotes. */
+  const GROUPS = [
+    { k: "stone", ar: "رخام وحجر", en: "Marble & stone" },
+    { k: "palm", ar: "نخيل وتمر", en: "Palm & dates" },
+    { k: "build", ar: "بناء", en: "Building" },
+    { k: "metal", ar: "معادن", en: "Metals" },
+    { k: "wood", ar: "خشب", en: "Wood" }
+  ];
   const MATS = [
-    { k: "marble_chips", tex: "slab", start: 1, ar: "كِسَر وقصاصات الرخام", en: "Marble chips & offcuts", price: [1, 3],
-      buyAr: "مصانع الطابوق والبلاط، وورش التيرازو والموزاييك في المضيبي وسناو.", buyEn: "Block and tile plants, terrazzo and mosaic workshops in Al Mudhaibi and Sinaw." },
-    { k: "marble_white", tex: "powder", ar: "بودرة الرخام الأبيض النظيف (كالسيوم للعلف)", en: "Clean white marble powder (feed calcium)", price: [4, 8],
-      buyAr: "مزارع الدجاج البيّاض ومصانع الأعلاف في المحافظة.", buyEn: "Layer-hen farms and feed mills in the governorate." },
-    { k: "crusher_dust", tex: "dust", ar: "غبار الكسارات", en: "Crusher dust", price: [0.5, 1.5],
-      buyAr: "مصانع البلوك والخرسانة الجاهزة، ومقاولو الطرق.", buyEn: "Block and ready-mix plants, road contractors." },
-    { k: "palm_fronds", tex: "palm", start: 1, ar: "سعف النخيل", en: "Palm fronds", price: [0, 10],
-      buyAr: "مصنع ألواح وأبواب من السعف في إبراء، ومربّو المواشي.", buyEn: "A frond board and door factory in Ibra, livestock owners." },
-    { k: "date_pits", tex: "pits", ar: "نوى التمر", en: "Date pits", price: [15, 35],
-      buyAr: "مصانع الأعلاف، ومحامص قهوة النوى.", buyEn: "Feed mills and date-pit coffee roasters." },
-    { k: "steel_scrap", tex: "metal", start: 1, ar: "حديد وخردة", en: "Steel & scrap", price: [60, 110],
-      buyAr: "ساحات الخردة في إبراء والمضيبي، ثم المصاهر داخل عُمان.", buyEn: "Scrap yards in Ibra and Al Mudhaibi, then smelters inside Oman." },
-    { k: "nonferrous", tex: "copper", ar: "معادن غير حديدية (ألمنيوم ونحاس)", en: "Non-ferrous metals (aluminium & copper)", price: [350, 500],
-      buyAr: "تجار الخردة المرخّصون ومصاهر الألمنيوم داخل عُمان.", buyEn: "Licensed scrap dealers and aluminium smelters inside Oman." },
-    { k: "cd_waste", tex: "soil", ar: "مخلفات البناء والهدم", en: "Construction & demolition waste", price: [0, 1],
-      buyAr: "كسارة متنقلة في إبراء (ركام للطرق)، والبلديات للردم.", buyEn: "A mobile crusher in Ibra (road aggregate), municipalities for fill." }
+    { k: "marble_white", g: "stone", tex: "powder", ar: "بودرة كالسيوم من الرخام الأبيض", en: "White marble calcium powder", newPrice: 45, newAr: "حجر جيري/كالسيوم علف معبّأ", newEn: "bagged feed limestone" },
+    { k: "marble_chips", g: "stone", tex: "slab", ar: "كسر وقصاصات الرخام", en: "Marble chips & offcuts", newPrice: 35, newAr: "حصى رخام مصنّف معبّأ", newEn: "graded bagged marble aggregate" },
+    { k: "crusher_dust", g: "build", tex: "dust", ar: "ناعم الكسارات", en: "Crusher fines", newPrice: 5, newAr: "رمل مغسول", newEn: "washed sand" },
+    { k: "cd_waste", g: "build", tex: "soil", ar: "ركام بناء وهدم", en: "Construction & demolition rubble", newPrice: 4.5, newAr: "ركام طبقة أساس جديد", newEn: "new sub-base aggregate" },
+    { k: "palm_fronds", g: "palm", tex: "palm", ar: "سعف وجريد النخيل", en: "Palm fronds & ribs", newPrice: 60, newAr: "غطاء تربة/ملش معبّأ", newEn: "bagged mulch" },
+    { k: "date_pits", g: "palm", tex: "pits", ar: "نوى التمر", en: "Date pits", newPrice: 130, newAr: "شعير علف", newEn: "feed barley" },
+    { k: "sawdust", g: "wood", tex: "wood", ar: "نشارة خشب نظيفة", en: "Clean sawdust", newPrice: 40, newAr: "فرشة دواجن معبّأة", newEn: "bagged poultry bedding" },
+    { k: "steel_scrap", g: "metal", tex: "metal", ar: "حديد وخردة", en: "Steel & scrap", newPrice: null }
   ];
   const mat = (k) => MATS.find((m) => m.k === k) || MATS[0];
   const matName = (k) => L(mat(k).ar, mat(k).en);
-  /* the three starting materials, as shown on the home page */
-  const STARTERS = [
-    { ar: "كِسَر الرخام", en: "Marble chips", tex: "slab", k: "marble_chips", whyAr: "هوية المضيبي، والمشتري قريب.", whyEn: "Al Mudhaibi's identity; buyers are close." },
-    { ar: "سعف ونوى النخيل", en: "Palm fronds & date pits", tex: "palm", k: "palm_fronds", whyAr: "في إبراء مصنع يشتري السعف من الحين.", whyEn: "A factory in Ibra already buys fronds." },
-    { ar: "الحديد والخردة", en: "Steel & scrap", tex: "metal", k: "steel_scrap", whyAr: "قيمتها عالية وتتحمّل تكلفة النقل.", whyEn: "High value, so it can carry the transport cost." }
-  ];
 
-  /* ---------- verification: two levels only ---------- */
   const LEVELS = {
-    field: { ar: "موثّق ميدانياً", en: "Field-verified", dAr: "صور + موقع GPS + فحص بسيط", dEn: "Photos + GPS + simple tests" },
-    lab: { ar: "مفحوص في مختبر", en: "Lab-tested", dAr: "عيّنة فُحصت في مختبر", dEn: "A sample tested in a lab" },
-    none: { ar: "بانتظار الزيارة", en: "Awaiting visit", dAr: "لم نزره بعد", dEn: "Not visited yet" }
+    field: { ar: "موثّق ميدانياً", en: "Field-verified" },
+    lab: { ar: "مفحوص في مختبر", en: "Lab-tested" },
+    none: { ar: "بانتظار الزيارة", en: "Awaiting visit" }
   };
 
-  /* ---------- demo offers (all examples) ---------- */
-  const DEMO_OFFERS = [
-    { id: "o1", mat: "marble_chips", wil: "MUD", qty: 1200, level: "field", price: 1.5, sAr: "محجر رخام أبيض", sEn: "White marble quarry", dx: -18, dy: -14 },
-    { id: "o2", mat: "marble_white", wil: "MUD", qty: 300, level: "lab", price: 6, sAr: "مصنع قص رخام", sEn: "Marble cutting plant", dx: 16, dy: -20 },
-    { id: "o3", mat: "crusher_dust", wil: "MUD", place: "SINAW", qty: 2500, level: "field", price: 0.8, sAr: "كسارة", sEn: "Crusher" },
-    { id: "o4", mat: "marble_chips", wil: "DIM", qty: 800, level: "field", price: 1, sAr: "محجر رخام داكن", sEn: "Dark marble quarry" },
-    { id: "o5", mat: "palm_fronds", wil: "QAB", qty: 40, level: "field", price: 0, sAr: "مزارع نخيل (تجميع)", sEn: "Palm farms (pooled)" },
-    { id: "o6", mat: "date_pits", wil: "BID", qty: 12, level: "field", price: 25, sAr: "مصنع تمور", sEn: "Date packing plant" },
-    { id: "o7", mat: "steel_scrap", wil: "IBR", qty: 18, level: "field", price: 85, sAr: "ورش حدادة (تجميع)", sEn: "Metal workshops (pooled)", dx: -16, dy: -12 },
-    { id: "o8", mat: "cd_waste", wil: "IBR", qty: 600, level: "field", price: 0, sAr: "مقاول هدم", sEn: "Demolition contractor", dx: 18, dy: 10 },
-    { id: "o9", mat: "palm_fronds", wil: "WBK", qty: 25, level: "field", price: 0, sAr: "مزارع نخيل", sEn: "Palm farms" }
+  /* ---------- listings: what factories and merchants are offering (all demo examples) ----------
+     unit: how it is sold in small amounts. bagKg for bags. minKg: the smallest you can buy. */
+  const DEMO_LISTINGS = [
+    { id: "l1", mat: "marble_white", wil: "MUD", qty: 200, price: 6, unit: "bag", bagKg: 50, minKg: 50, level: "lab", round: "r1", sAr: "مصنع قص رخام أبيض", sEn: "White marble cutting plant", noteAr: "مطحونة جافة من قصاصات بيضاء نظيفة فقط — مو من طين القص.", noteEn: "Dry-crushed from clean white offcuts only — not from cutting slurry." },
+    { id: "l2", mat: "marble_chips", wil: "MUD", qty: 1500, price: 1.5, unit: "t", minKg: 1000, level: "field", round: "r2", sAr: "محجر رخام أبيض", sEn: "White marble quarry" },
+    { id: "l3", mat: "palm_fronds", wil: "QAB", qty: 300, price: 3, unit: "t", minKg: 500, level: "field", round: "r3", sAr: "مزارع نخيل (تجميع)", sEn: "Palm farms (pooled)" },
+    { id: "l4", mat: "date_pits", wil: "BID", qty: 40, price: 25, unit: "bag", bagKg: 25, minKg: 25, level: "lab", round: "r4", sAr: "مصنع تعبئة تمور", sEn: "Date packing plant" },
+    { id: "l5", mat: "crusher_dust", wil: "MUD", qty: 2500, price: 0.8, unit: "t", minKg: 2000, level: "field", sAr: "كسارة في سناو", sEn: "Crusher in Sinaw" },
+    { id: "l6", mat: "sawdust", wil: "IBR", qty: 15, price: 12, unit: "bag", bagKg: 20, minKg: 20, level: "field", sAr: "ورش نجارة (تجميع)", sEn: "Carpentry workshops (pooled)" },
+    { id: "l7", mat: "marble_chips", wil: "DIM", qty: 800, price: 1, unit: "t", minKg: 1000, level: "field", sAr: "محجر رخام داكن", sEn: "Dark marble quarry" },
+    { id: "l8", mat: "cd_waste", wil: "IBR", qty: 600, price: 0.5, unit: "t", minKg: 5000, level: "field", sAr: "مقاول هدم", sEn: "Demolition contractor" },
+    { id: "l9", mat: "steel_scrap", wil: "IBR", qty: 18, price: 85, unit: "t", minKg: 500, level: "field", sAr: "ورش حدادة (تجميع)", sEn: "Metal workshops (pooled)" }
   ].map((o) => Object.assign({ demo: true }, o));
 
-  const userOffers = () => store.get("td_offers", []);
-  function addOffer(o) { const list = userOffers(); list.unshift(Object.assign({ id: "u" + Date.now().toString(36), level: "none", mine: true, ts: Date.now() }, o)); store.set("td_offers", list.slice(0, 30)); }
-  const offers = () => userOffers().concat(DEMO_OFFERS);
+  const userListings = () => store.get("td_listings", []);
+  function addListing(o) {
+    const list = userListings();
+    const it = Object.assign({ id: "u" + Date.now().toString(36), level: "none", mine: true, unit: "t", minKg: 500, ts: Date.now() }, o);
+    list.unshift(it); store.set("td_listings", list.slice(0, 20));
+    return it;
+  }
+  const listings = () => userListings().concat(DEMO_LISTINGS);
+  const listing = (id) => listings().find((l) => l.id === id);
 
-  /* ---------- standing buyer requests (demo examples + the user's own) ---------- */
-  const DEMO_REQ = [
-    { id: "r1", mat: "crusher_dust", wil: "MUD", qty: 400, every: "m", max: 2, bAr: "مصنع طابوق", bEn: "Block plant" },
-    { id: "r2", mat: "marble_white", wil: "QAB", qty: 10, every: "m", max: 20, bAr: "مزرعة دجاج بيّاض", bEn: "Layer-hen farm" },
-    { id: "r3", mat: "palm_fronds", wil: "IBR", qty: 60, every: "m", max: null, bAr: "مصنع ألواح من السعف", bEn: "Frond board factory" },
-    { id: "r4", mat: "steel_scrap", wil: "IBR", qty: 30, every: "m", max: 95, bAr: "ساحة خردة", bEn: "Scrap yard" },
-    { id: "r5", mat: "cd_waste", wil: "IBR", qty: 500, every: "once", max: 0, bAr: "كسارة متنقلة (مشروع شباب)", bEn: "Mobile crusher (youth project)" },
-    { id: "r6", mat: "marble_chips", wil: "MUD", qty: 50, every: "m", max: 3, bAr: "ورشة تيرازو وموزاييك", bEn: "Terrazzo & mosaic workshop" }
-  ].map((r) => Object.assign({ demo: true }, r));
-  const userRequests = () => store.get("td_requests", []);
-  function addRequest(r) { const list = userRequests(); list.unshift(Object.assign({ id: "q" + Date.now().toString(36), mine: true, ts: Date.now() }, r)); store.set("td_requests", list.slice(0, 30)); }
-  const requests = () => userRequests().concat(DEMO_REQ);
-  /* offers that could serve a request: same material, close enough */
-  const matchesFor = (r) => offers().filter((o) => o.mat === r.mat && km(o.wil, r.wil) <= 50);
+  /* ---------- the 6-month distribution rounds (all demo examples) ---------- */
+  const AVG_KM = 40; // a round's price includes the average shared delivery inside North Al Sharqiyah
+  const DEMO_ROUNDS = [
+    { id: "r1", listing: "l1", mat: "marble_white", wil: "MUD", capacityT: 200, closeDays: 74, sAr: "مصنع قص رخام أبيض", sEn: "White marble cutting plant",
+      pledges: [["مزرعة دجاج بيّاض", "Layer-hen farm", "QAB", 420], ["مصنع أعلاف صغير", "Small feed mill", "IBR", 600], ["مطحنة أعلاف", "Feed grinder", "BID", 250], ["مزرعة دواجن", "Poultry farm", "MUD", 180], ["مزرعة دجاج عائلية", "Family hen farm", "WBK", 40], ["تاجر أعلاف", "Feed trader", "IBR", 300], ["مزرعة بيض", "Egg farm", "DIM", 150], ["مزرعة أبقار", "Dairy farm", "QAB", 90]] },
+    { id: "r2", listing: "l2", mat: "marble_chips", wil: "MUD", capacityT: 1500, closeDays: 41, sAr: "محجر رخام أبيض", sEn: "White marble quarry",
+      pledges: [["ورشة تيرازو", "Terrazzo workshop", "MUD", 500], ["مصنع بلاط", "Tile plant", "IBR", 1200], ["مقاول تنسيق حدائق", "Landscaping contractor", "QAB", 300], ["مصنع طابوق", "Block plant", "MUD", 900], ["ورشة موزاييك", "Mosaic workshop", "BID", 120], ["مقاول بناء", "Building contractor", "DIM", 400], ["مشتل", "Plant nursery", "IBR", 60], ["ورشة ديكور", "Decor workshop", "WBK", 80]] },
+    { id: "r3", listing: "l3", mat: "palm_fronds", wil: "QAB", capacityT: 300, closeDays: 120, sAr: "مزارع نخيل (تجميع)", sEn: "Palm farms (pooled)",
+      pledges: [["مصنع ألواح سعف", "Frond board plant", "IBR", 700], ["مربي مواشي", "Livestock keeper", "BID", 120], ["ورشة جريد وأثاث", "Frond furniture workshop", "QAB", 150], ["مشتل", "Plant nursery", "MUD", 90], ["مزرعة نخيل", "Palm farm", "WBK", 60], ["مربي إبل", "Camel keeper", "DIM", 110], ["حرفيّة سعفيات", "Frond crafts maker", "IBR", 30], ["مزرعة خضار", "Vegetable farm", "QAB", 75]] },
+    { id: "r4", listing: "l4", mat: "date_pits", wil: "BID", capacityT: 40, closeDays: 18, sAr: "مصنع تعبئة تمور", sEn: "Date packing plant",
+      pledges: [["مصنع أعلاف صغير", "Small feed mill", "IBR", 450], ["محمصة قهوة نوى", "Date-pit coffee roaster", "BID", 120], ["مربي أغنام", "Sheep keeper", "QAB", 160], ["مطحنة", "Grain mill", "MUD", 300], ["مربي ماعز", "Goat keeper", "WBK", 70], ["مزرعة أبقار", "Dairy farm", "DIM", 220], ["تاجر أعلاف", "Feed trader", "IBR", 180], ["مربي دواجن", "Poultry keeper", "BID", 40]] }
+  ].map((r) => Object.assign({ demo: true }, r, { pledges: r.pledges.map(([ar, en, w, amount], i) => ({ id: r.id + "b" + (i + 1), ar, en, wil: w, amount })) }));
+  const round = (id) => DEMO_ROUNDS.find((r) => r.id === id) || DEMO_ROUNDS[0];
 
+  /* all-in price per tonne for a round: material + average shared delivery + commission */
+  function roundPrice(r) {
+    const l = listing(r.listing);
+    const material = l.price;
+    const transport = trip(AVG_KM).perT * SHARE;
+    const commission = (material + transport) * COMMISSION;
+    const total = Math.round((material + transport + commission) * 1000) / 1000; // whole baisa per kg
+    return { material, transport, commission, total };
+  }
 
-  /* ---------- auction: only when enough of one material is pooled ---------- */
-  const AUCTION_MIN_T = 500;
+  /* the user's own pledges, purchases and closed rounds (this browser only) */
+  const myPledges = () => store.get("td_pledges", {});
+  function setPledge(roundId, amount, w) { const p = myPledges(); if (amount > 0) p[roundId] = { amount, wil: w }; else delete p[roundId]; store.set("td_pledges", p); }
+  const purchases = () => store.get("td_purchases", []);
+  function addPurchase(p) { const list = purchases(); const it = Object.assign({ id: "b" + Date.now().toString(36), ts: Date.now() }, p); list.unshift(it); store.set("td_purchases", list.slice(0, 20)); return it; }
 
-  /* ---------- general references ---------- */
   const SOURCES = [
-    { t: "مدائن — مدينة المضيبي الصناعية: 9 ملايين م²، 14 مشروعاً (يوليو 2026)، إيجار مجاني أول سنتين ثم خصم 50% لثلاث سنوات", url: "https://www.madayn.om/" },
-    { t: "بيئة × مدائن — تسجيل المصانع وتصريح نقل المخلفات قبل النقل (فبراير 2026)", url: "https://www.beah.om/" },
-    { t: "قانون البيئة (المرسوم السلطاني 114/2001) وقانون الثروة المعدنية (المرسوم السلطاني 19/2019)", url: "https://qanoon.om/" },
-    { t: "المركز الوطني للإحصاء والمعلومات — سكان شمال الشرقية", url: "https://www.ncsi.gov.om/" }
+    { t: "بيئة — تصريح نقل المخلفات قبل النقل", url: "https://www.beah.om/" },
+    { t: "مدائن — مدينة المضيبي الصناعية", url: "https://www.madayn.om/" }
   ];
 
-  window.TDM = { TRUTH, WIL, SINAW, wil, wilName, ROADS, km, LOCAL_KM, TRUCK_T, BANDS, trip, FEES, MATS, mat, matName, STARTERS, LEVELS,
-    DEMO_OFFERS, offers, userOffers, addOffer, DEMO_REQ, requests, userRequests, addRequest, matchesFor, AUCTION_MIN_T, SOURCES };
+  window.TDM = { COMMISSION, COMMISSION_ALT, WIL, wil, wilName, ROADS, km, LOCAL_KM, TRUCK_T, BANDS, trip, SHARE, MIN_DROP, delivery, price,
+    GROUPS, MATS, mat, matName, LEVELS, DEMO_LISTINGS, listings, listing, userListings, addListing,
+    AVG_KM, DEMO_ROUNDS, round, roundPrice, myPledges, setPledge, purchases, addPurchase, SOURCES };
 })();

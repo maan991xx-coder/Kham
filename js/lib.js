@@ -22,7 +22,7 @@
     get(k, def) { try { const v = localStorage.getItem(k); if (v != null) return JSON.parse(v); } catch (e) { /* no storage */ } return k in MEM ? JSON.parse(MEM[k]) : def; },
     set(k, v) { MEM[k] = JSON.stringify(v); try { localStorage.setItem(k, MEM[k]); } catch (e) { /* sandbox without storage: memory only */ } },
     del(k) { delete MEM[k]; try { localStorage.removeItem(k); } catch (e) {} },
-    reset() { ["td_offers", "td_requests", "td_cert", "td_buyer_wil"].forEach((k) => store.del(k)); }
+    reset() { ["td_listings", "td_pledges", "td_purchases", "td_lastround", "td_cert", "td_me", "td_adv"].forEach((k) => store.del(k)); }
   };
 
   /* ---------- deterministic random ---------- */
