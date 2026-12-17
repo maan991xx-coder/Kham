@@ -1,4 +1,4 @@
-/* Tadweer — app shell: router (with redirects from the old exchange routes), navigation, modal, toast */
+/* Tadweer — app shell: hash router (with redirects from old routes), navigation (top bar, "More" menu, drawer, mobile tab bar), modal, toast */
 (function () {
   "use strict";
   const { L, esc, nf, store } = TDL;
@@ -46,27 +46,29 @@
   };
   const icon = (n, cls) => `<svg viewBox="0 0 24 24" class="${cls || ""}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n] || ""}</svg>`;
 
+  I.loop = '<path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/>';
+  I.upload = '<path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>';
+  I.search = '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>';
+  I.flag = '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>';
+  I.box = '<path d="M3 8 12 3l9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>';
+
+  /* nav order = importance order; the first 5 are in the top bar and the mobile bottom bar */
+  /* four pages only, each answers one question */
   const ROUTES = [
-    { k: "", ar: "المزاد الأسبوعي", en: "Weekly auction", nav: ["المزاد", "Auction"], ic: "gavel", top: 1 },
-    { k: "areas", ar: "الأسعار حسب المنطقة", en: "Prices by area", nav: ["الأسعار حسب المنطقة", "Prices by area"], tab: ["الأسعار", "Prices"], ic: "pin", top: 1 },
-    { k: "index", ar: "مؤشر الأسعار الشهري", en: "Monthly price index", nav: ["المؤشر", "Index"], ic: "data", top: 1 },
-    { k: "contracts", ar: "عقود التوريد", en: "Supply contracts", nav: ["العقود", "Contracts"], ic: "contract", top: 1 },
-    { k: "calc", ar: "حاسبة صافي العائد", en: "Net-benefit calculator", nav: ["الحاسبة", "Calculator"], ic: "calc", top: 1 },
-    { k: "passport", ar: "شهادة الجودة", en: "Quality passport", ic: "passport" },
-    { k: "members", ar: "دليل الأعضاء", en: "Member directory", ic: "companies" },
-    { k: "refs", ar: "البيانات والمراجع", en: "Data & sources", ic: "refs" },
-    { k: "city", ar: "لوحة الجهة المشغلة", en: "Operator dashboard", ic: "city" },
-    { k: "invest", ar: "للمستثمرين", en: "Investors", ic: "invest" },
-    { k: "rules", ar: "القواعد", en: "Rules", ic: "book" },
-    { k: "about", ar: "عن السوق", en: "About", ic: "about" }
+    { k: "", ar: "من يأخذ المادة؟", en: "Who takes it?", tab: ["من يأخذها؟", "Who?"], ic: "box", top: 1 },
+    { k: "pay", ar: "كم يدفع ومن؟", en: "Who pays what?", tab: ["من يدفع؟", "Pay"], ic: "coin", top: 1 },
+    { k: "transport", ar: "كم يكلف النقل؟", en: "What does transport cost?", tab: ["النقل", "Transport"], ic: "truck", top: 1 },
+    { k: "benefit", ar: "من يستفيد؟", en: "Who benefits?", tab: ["من يستفيد؟", "Benefit"], ic: "leaf", top: 1 }
   ];
-  /* old exchange routes → nearest new screen */
-  const REDIRECT = { board: "", sym: "", trade: "", market: "", auctions: "", clearing: "rules", membership: "rules", forwards: "contracts", data: "index", map: "areas", match: "areas", companies: "members", advisor: "passport" };
-  const HILITE = { company: "members" };
-  const TABS = ["", "areas", "index", "contracts"];
+  /* every older page → the nearest of the four */
+  const REDIRECT = { offers: "", requests: "", sell: "", quality: "", loops: "", areas: "transport", index: "", contracts: "", city: "benefit", members: "", company: "",
+    passport: "", invest: "benefit", investor: "benefit", certificate: "pay", fees: "pay", calc: "pay", auction: "", pilot: "benefit", rules: "pay", refs: "benefit", about: "benefit",
+    board: "", sym: "", trade: "", market: "", auctions: "", clearing: "pay", membership: "pay", forwards: "", data: "benefit", map: "", match: "", companies: "", advisor: "" };
+  const HILITE = {};
+  const TABS = ROUTES.filter((r) => r.top).map((r) => r.k);
   const SCREENS = (window.SCREENS = {});
   const BRAND = () => L("تدوير صناعي", "Tadweer");
-  const FULL_TITLE = () => L("تدوير صناعي — سوق منظّم للمواد الثانوية بصيغة البورصة", "Tadweer — a regulated by-products market, exchange-style");
+  const FULL_TITLE = () => L("تدوير صناعي — نجمع المواد الخام المتبقية ونوصلها لمن يحتاجها في شمال الشرقية", "Tadweer — we collect leftover raw materials and deliver them to whoever needs them in North Al Sharqiyah");
 
   function route() {
     const h = (location.hash || "#/").replace(/^#\/?/, "");
@@ -79,22 +81,22 @@
     const more = ROUTES.filter((r) => !r.top), inMore = more.some((r) => r.k === cur);
     const nl = (r) => (r.nav ? L(r.nav[0], r.nav[1]) : L(r.ar, r.en));
     $("#mainnav").innerHTML = ROUTES.filter((r) => r.top).map((r) => `<a href="#/${r.k}" class="${r.k === cur ? "on" : ""}">${nl(r)}</a>`).join("") +
-      `<div class="more-wrap"><button type="button" class="more-link${inMore ? " on" : ""}" id="moreBtn" aria-haspopup="true" aria-expanded="false">${inMore ? L(ROUTES.find((r) => r.k === cur).ar, ROUTES.find((r) => r.k === cur).en) : L("المزيد", "More")} <span class="caret" aria-hidden="true">▾</span></button>
-      <div class="more-menu" id="moreMenu" role="menu">${more.map((r) => `<a role="menuitem" href="#/${r.k}" class="${r.k === cur ? "on" : ""}">${icon(r.ic)}<span>${L(r.ar, r.en)}</span></a>`).join("")}</div></div>`;
+      (more.length ? `<div class="more-wrap"><button type="button" class="more-link${inMore ? " on" : ""}" id="moreBtn" aria-haspopup="true" aria-expanded="false">${inMore ? L(ROUTES.find((r) => r.k === cur).ar, ROUTES.find((r) => r.k === cur).en) : L("المزيد", "More")} <span class="caret" aria-hidden="true">▾</span></button>
+      <div class="more-menu" id="moreMenu" role="menu">${more.map((r) => `<a role="menuitem" href="#/${r.k}" class="${r.k === cur ? "on" : ""}">${icon(r.ic)}<span>${L(r.ar, r.en)}</span></a>`).join("")}</div></div>` : "");
     $("#drawernav").innerHTML = ROUTES.filter((r) => r.top).map((r) => `<a href="#/${r.k}" class="${r.k === cur ? "on" : ""}">${icon(r.ic)}<span>${L(r.ar, r.en)}</span></a>`).join("") +
-      `<div class="dn-g">${L("المزيد", "More")}</div>` + more.map((r) => `<a href="#/${r.k}" class="${r.k === cur ? "on" : ""}">${icon(r.ic)}<span>${L(r.ar, r.en)}</span></a>`).join("");
-    $("#tabbar").innerHTML = TABS.map((k) => { const r = ROUTES.find((x) => x.k === k); const t = r.tab || r.nav; return `<a href="#/${k}" class="${k === cur ? "on" : ""}">${icon(r.ic)}<span>${L(t[0], t[1])}</span></a>`; }).join("") +
-      `<button type="button" data-open-drawer class="${TABS.includes(cur) ? "" : "on"}">${icon("more")}<span>${L("المزيد", "More")}</span></button>`;
-    $("#drawerFoot").innerHTML = `<p class="mb0">${L("المزادات والعطاءات والمؤشر محاكاة؛ الأرقام الحقيقية تُعرض مع مصادرها. أسماء الشركات في الدليل افتراضية.", "Auctions, bids and the index are simulated; real figures are shown with sources. Directory company names are fictional.")}</p><button class="btn btn-ghost btn-sm mt1" data-reset>${icon("reset")} ${L("إعادة ضبط العرض", "Reset demo")}</button>`;
+      (more.length ? `<div class="dn-g">${L("المزيد", "More")}</div>` : "") + more.map((r) => `<a href="#/${r.k}" class="${r.k === cur ? "on" : ""}">${icon(r.ic)}<span>${L(r.ar, r.en)}</span></a>`).join("");
+    $("#tabbar").innerHTML = TABS.map((k) => { const r = ROUTES.find((x) => x.k === k); const t = r.tab || [r.ar, r.en]; return `<a href="#/${k}" class="${k === cur ? "on" : ""}">${icon(r.ic)}<span>${L(t[0], t[1])}</span></a>`; }).join("") +
+      (more.length ? `<button type="button" data-open-drawer class="${TABS.includes(cur) ? "" : "on"}">${icon("more")}<span>${L("المزيد", "More")}</span></button>` : "");
+    $("#drawerFoot").innerHTML = `<p class="mb0">${L("الدخول مجاني للجميع. كل ما عليه «مثال» بيانات للعرض فقط، والأرقام الحقيقية تُعرض مع مصادرها.", "Free for everyone. Anything tagged “Example” is demo data; real figures are shown with their sources.")}</p><button class="btn btn-ghost btn-sm mt1" data-reset>${icon("reset")} ${L("مسح بيانات العرض", "Clear demo data")}</button>`;
     $("#langBtn").textContent = TDL.isEn() ? "عربي" : "EN";
-    $$("[data-i]").forEach((el) => { const k = el.getAttribute("data-i"); const d = { brand: ["تدوير صناعي", "Tadweer"], brandSub: ["سوق منظّم للمواد الثانوية · شمال الشرقية", "By-products market · N. Al Sharqiyah"], menu: ["كل الصفحات", "All pages"] }[k]; if (d) el.textContent = L(d[0], d[1]); });
+    $$("[data-i]").forEach((el) => { const k = el.getAttribute("data-i"); const d = { brand: ["تدوير صناعي", "Tadweer"], brandSub: ["المواد الخام المتبقية · شمال الشرقية", "Leftover raw materials · N. Al Sharqiyah"], menu: ["كل الصفحات", "All pages"] }[k]; if (d) el.textContent = L(d[0], d[1]); });
     const b = $(".brand"); if (b) b.setAttribute("aria-label", BRAND());
   }
   function closeMore() { const m = $("#moreMenu"), b = $("#moreBtn"); if (m) m.classList.remove("open"); if (b) b.setAttribute("aria-expanded", "false"); }
 
   function renderFoot() {
-    $("#foot").innerHTML = `<div class="wrap"><div class="disc"><b>${FULL_TITLE()}</b><p class="mt1">${L("نموذج أولي لسوق منظّم للمواد الثانوية من المحاجر والكسارات والمصانع في شمال الشرقية: مزاد أسبوعي، وأسعار حسب المنطقة، ومؤشر شهري، وعقود توريد. سوق سلعي لمواد مادية وليس بورصة أوراق مالية، ويعمل مع بيان نقل المخلّفات لدى بيئة دون أن يحلّ محلّه. ليس موقعاً رسمياً لأي جهة.", "A prototype regulated market for quarry, crusher and factory by-products in North Al Sharqiyah: a weekly auction, prices by area, a monthly index and supply contracts. A commodities market for physical materials, not a securities exchange; it works with be'ah's waste manifest and never replaces it. Not an official site of any entity.")}</p><span class="sim-tag">${L("المزادات والمؤشر محاكاة", "Auctions & index simulated")}</span> <span class="real-tag">${L("الأرقام الحقيقية بمصادرها", "Real figures sourced")}</span></div>
-      <div><p class="mb0">${L("روابط", "Links")}</p><p class="mt1 mb0"><a href="#/rules">${L("القواعد", "Rules")}</a> · <a href="#/refs">${L("البيانات والمراجع", "Data & sources")}</a> · <a href="#/members">${L("دليل الأعضاء", "Members")}</a> · <a href="#/invest">${L("للمستثمرين", "Investors")}</a></p><p class="mt1"><button class="btn btn-light btn-sm" data-reset>${icon("reset")} ${L("إعادة ضبط بيانات العرض", "Reset demo data")}</button></p><p class="xs">© 2026 · ${L("نموذج أولي", "Prototype")}</p></div></div>`;
+    $("#foot").innerHTML = `<div class="wrap foot-in"><p class="mb0"><b>${BRAND()}</b> · ${L("نموذج أولي لفريق طلابي. ليس موقعاً رسمياً لأي جهة. الدخول مجاني للجميع.", "A student team prototype. Not an official site of any entity. Free for everyone.")} ${TDU.demoTag()} = ${L("بيانات للعرض", "demo data")}</p>
+      <p class="mb0 foot-links"><a href="#/">${L("من يأخذ المادة؟", "Who takes it?")}</a> · <a href="#/pay">${L("كم يدفع ومن؟", "Who pays?")}</a> · <a href="#/transport">${L("كم يكلف النقل؟", "Transport")}</a> · <a href="#/benefit">${L("من يستفيد؟", "Who benefits?")}</a> · <button type="button" class="linkbtn" data-reset>${L("مسح بيانات العرض", "Clear demo data")}</button></p></div>`;
   }
 
   let cleanup = null;
@@ -159,8 +161,8 @@
   function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("show"), 2800); }
 
   function resetDemo() {
-    modal(`<h3>${L("إعادة ضبط العرض", "Reset demo")}</h3><p class="muted">${L("سيتم حذف عطاءاتك ولوتاتك وعروض العقود وطلباتها وشهادات الجودة التي أضفتها في هذا المتصفح.", "This removes your bids, lots, contract offers and requests, and certificates in this browser.")}</p><div class="row"><button class="btn btn-dark" id="doReset">${icon("reset")} ${L("نعم، أعد الضبط", "Yes, reset")}</button><button class="btn btn-ghost" data-close>${L("إلغاء", "Cancel")}</button></div>`, (card) => {
-      card.querySelector("#doReset").addEventListener("click", () => { store.reset(); TDL.resetAlloc(); TDM.reset(); closeModal(); toast(L("تمت إعادة ضبط بيانات العرض", "Demo data reset")); render(); });
+    modal(`<h3>${L("مسح بيانات العرض", "Clear demo data")}</h3><p class="muted">${L("سيتم حذف العروض والطلبات وبيانات ورقة الإخراج التي أضفتها في هذا المتصفح.", "This removes the offers, requests and certificate details you added in this browser.")}</p><div class="row"><button class="btn btn-dark" id="doReset">${icon("reset")} ${L("نعم، امسح", "Yes, clear")}</button><button class="btn btn-ghost" data-close>${L("إلغاء", "Cancel")}</button></div>`, (card) => {
+      card.querySelector("#doReset").addEventListener("click", () => { store.reset(); closeModal(); toast(L("تم مسح بيانات العرض", "Demo data cleared")); render(); });
     });
   }
 
