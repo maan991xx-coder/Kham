@@ -55,7 +55,7 @@
     const id = p.pid || "WP-2026-" + String(T.hash(JSON.stringify([p.company, p.material, p.qty, p.caco3, p.wilayat])) % 100000).padStart(5, "0");
     const isMin = (TD.matMeta[p.material] || {}).cat === "mineral";
     return `<div class="passport" id="ppCard">
-      <div class="pp-top">${T.texture(p.material, id, 600, 120)}<div><small>${L("شهادة جودة · جواز المادة", "Quality certificate · material passport")}</small><h3>${esc(T.matName(p.material))}</h3><small>${esc(p.company || "—")} · ${esc(T.wilName(p.wilayat))}</small></div><span class="badge dk" style="background:rgba(255,255,255,.12)">${id}</span></div>
+      <div class="pp-top">${T.texture(p.material, id, 600, 120)}<div><small>${L("شهادة الجودة", "Quality certificate · material passport")}</small><h3>${esc(T.matName(p.material))}</h3><small>${esc(p.company || "—")} · ${esc(T.wilName(p.wilayat))}</small></div><span class="badge dk" style="background:rgba(255,255,255,.12)">${id}</span></div>
       <div class="pp-body">
         <div>
           <div class="pp-grid">
@@ -64,13 +64,13 @@
             <div><small>${L("الرطوبة", "Moisture")}</small><b class="tnum">${p.moisture !== "" && p.moisture != null ? nf(p.moisture, 0) + "%" : "—"}</b></div>
             <div><small>${L("حجم الحبيبات", "Particle size")}</small><b class="tnum">${isMin && p.particle ? (+p.particle >= 1000 ? nf(p.particle / 1000, 1) + L(" مم", " mm") : nf(p.particle) + L(" ميكرون", " µm")) : "—"}</b></div>
           </div>
-          <div class="pp-grade"><span class="grade ${gr.g}">${gr.g}</span><div style="flex:1"><b>${L("درجة الجودة", "Quality grade")} ${gr.g}</b> <span class="muted small">(${gr.s}/100)</span><div class="scorebar mt1"><i style="width:${gr.s}%"></i></div></div></div>
+          <div class="pp-grade"><span class="grade ${gr.g}">${gr.g}</span><div style="flex:1"><b>${L("مستوى الجودة", "Quality grade")} ${gr.g}</b> <span class="muted small">(${gr.s}/100)</span><div class="scorebar mt1"><i style="width:${gr.s}%"></i></div></div></div>
         </div>
         <div class="pp-qr">${T.pseudoQR(id, 128)}<small>${L("رمز تجريبي للعرض — ليس QR حقيقياً", "Demo pattern — not a real QR")}</small></div>
       </div>
-      ${mm ? `<div class="pp-list-info"><div><small>${L("درجة المزاد", "Auction grade")}</small><b>${gr.g} ${gr.g === "B" ? L("(قياسية)", "(standard)") : `<span class="xs muted" dir="ltr">${M.prem(p.material, gr.g) > 0 ? "+" : "−"}${nf(Math.abs(M.prem(p.material, gr.g) * 100))}%</span>`}</b></div><div><small>${L("الحد الأدنى للوت", "Minimum lot")}</small><b>${mm.minLot}</b> <small>${L("طن", "t")}</small></div><div><small>${L("لوتات ممكنة/شهر", "Possible lots/month")}</small><b>${nf(Math.floor((+p.qty || 0) / mm.minLot))}</b></div><div><small>${L("السعر المرجعي", "Reference price")}</small><b>${nf(M.refPrice(p.material, gr.g), 2)}</b> <small>${L("ر.ع/طن", "OMR/t")}</small></div></div>` : ""}
+      ${mm ? `<div class="pp-list-info"><div><small>${L("مستوى الجودة", "Auction grade")}</small><b>${gr.g} ${gr.g === "B" ? L("(قياسية)", "(standard)") : `<span class="xs muted" dir="ltr">${M.prem(p.material, gr.g) > 0 ? "+" : "−"}${nf(Math.abs(M.prem(p.material, gr.g) * 100))}%</span>`}</b></div><div><small>${L("أقل كمية", "Minimum lot")}</small><b>${mm.minLot}</b> <small>${L("طن", "t")}</small></div><div><small>${L("كميات ممكنة/شهر", "Possible lots/month")}</small><b>${nf(Math.floor((+p.qty || 0) / mm.minLot))}</b></div><div><small>${L("السعر المعتاد", "Reference price")}</small><b>${nf(M.refPrice(p.material, gr.g), 2)}</b> <small>${L("ر.ع/طن", "OMR/t")}</small></div></div>` : ""}
       <div class="pp-uses"><b class="small">${L("الاستخدامات المقترحة", "Suggested uses")}</b><ol class="small mt1">${adv.map((a) => `<li>${esc(L(a.pr.ar, a.pr.en))} <span class="muted">— ${a.score}/100</span></li>`).join("") || `<li>${L("لا يوجد اقتراح", "No suggestion")}</li>`}</ol></div>
-      <div class="pp-foot"><span>${L("قواعد الدرجة: CaCO₃ (40) + الرطوبة (30) + النعومة (30). A ≥ 80، B ≥ 55.", "Grade rules: CaCO₃ (40) + moisture (30) + fineness (30). A ≥ 80, B ≥ 55.")}</span><span>${L("صادر", "Issued")} ${new Date(p.at || Date.now()).toLocaleDateString("en-GB")} · ${L("تجريبي", "Demo")}</span></div>
+      <div class="pp-foot"><span>${L("كيف نحدد المستوى: الكالسيوم (40) + الرطوبة (30) + النعومة (30). A ≥ 80، B ≥ 55.", "Grade rules: CaCO₃ (40) + moisture (30) + fineness (30). A ≥ 80, B ≥ 55.")}</span><span>${L("صادر", "Issued")} ${new Date(p.at || Date.now()).toLocaleDateString("en-GB")} · ${L("تجريبي", "Demo")}</span></div>
     </div>`;
   }
 
@@ -78,7 +78,7 @@
     html() {
       const saved = store.get("td_passports", []);
       return `<div class="page"><div class="wrap">
-        <div class="page-head"><div><span class="eyebrow">${L("شهادة الجودة / جواز المادة", "Quality certificate / material passport")}</span><h1>${L("درجة مادتك قبل أن تعرضها", "Your material's grade before you list it")}</h1><p>${L("كل لوت في المزاد يحمل شهادة جودة: درجة A أو B أو C من نسبة CaCO₃ والرطوبة والنعومة، فيعرف المشتري ما يشتري. احفظها أو اطبعها أو اعرضها مباشرة في مزاد الأحد.", "Every auction lot carries a quality passport: grade A, B or C from CaCO₃, moisture and fineness, so the buyer knows what they buy. Save it, print it, or list it straight into Sunday's auction.")}</p></div><div class="row">${demoTag()}<a class="btn btn-ghost btn-sm" href="#/rules">${L("القواعد", "Rules")}</a></div></div>
+        <div class="page-head"><div><span class="eyebrow">${L("شهادة الجودة", "Quality certificate / material passport")}</span><h1>${L("اعرف مستوى مادتك قبل أن تعرضها", "Your material's grade before you list it")}</h1><p>${L("كل كمية في المزاد تحمل شهادة جودة: مستوى A أو B أو C من نسبة الكالسيوم (CaCO₃) والرطوبة والنعومة، فيعرف المشتري ما يشتري. احفظها أو اطبعها أو اعرضها مباشرة في مزاد الأحد.", "Every auction lot carries a quality passport: grade A, B or C from CaCO₃, moisture and fineness, so the buyer knows what they buy. Save it, print it, or list it straight into Sunday's auction.")}</p></div><div class="row">${demoTag()}<a class="btn btn-ghost btn-sm" href="#/rules">${L("القواعد", "Rules")}</a></div></div>
         <div class="split">
           <form class="card no-print" id="ppf">
             <div class="field"><label>${L("اسم المنشأة", "Company")}</label><input class="inp" name="company" value="${L("محاجر الصخرة البيضاء", "White Rock Quarries")}"></div>
@@ -129,7 +129,7 @@
         const step = mm.minLot >= 25 ? 25 : 5, t = Math.max(mm.minLot, Math.min(600, Math.round(((+p.qty || 0) * 0.25) / step) * step));
         let res; try { res = M.addLot({ mat: p.material, grade: g, tonnes: t, reserve: M.snap(M.refPrice(p.material, g) * 0.85), place: M.placeOf(p.wilayat), pickup: p.company }); } catch (err) { res = { error: L("تعذّر الحفظ.", "Could not save.") }; }
         if (res.error) return toast(res.error);
-        toast(L(`أُضيف لوت ${res.lot.id}: ${t} طن، درجة ${g} إلى مزاد الأحد`, `Lot ${res.lot.id} added: ${t} t, grade ${g}, to Sunday's auction`));
+        toast(L(`أُضيفت كمية ${res.lot.id}: ${t} طن، مستوى ${g} إلى مزاد الأحد`, `Lot ${res.lot.id} added: ${t} t, grade ${g}, to Sunday's auction`));
         setTimeout(() => (location.hash = "#/"), 600);
       });
       const onLoad = (e) => {
@@ -155,7 +155,7 @@
     ["lab", "الاختبار المختبري", "Lab test", "ر.ع/اختبار", "OMR/test", 0, 200, 5, 45],
     ["tests", "عدد الاختبارات سنوياً", "Lab tests per year", "اختبار", "tests", 0, 12, 1, 1],
     ["fee", "رسم السوق", "Market fee", "ر.ع/طن", "OMR/t", 0, 2, 0.05, 0.1],
-    ["virgin", "سعر المادة البكر للمشتري", "Buyer's virgin-material price", "ر.ع/طن", "OMR/t", 0, 40, 0.5, 3]
+    ["virgin", "سعر المادة الجديدة للمشتري", "Buyer's virgin-material price", "ر.ع/طن", "OMR/t", 0, 40, 0.5, 3]
   ];
   function calcCompute(v) {
     const c = 0;
@@ -175,7 +175,7 @@
   S.calc = {
     html() {
       return `<div class="page"><div class="wrap">
-        <div class="page-head"><div><span class="eyebrow">${L("حاسبة صافي العائد", "Net-benefit calculator")}</span><h1>${L("كم يربح البائع بدل دفع كلفة المكب؟", "What does the seller gain instead of paying the dump?")}</h1><p>${L("للبائع الذي يوصل المادة إلى المشتري: التوفير من المكب + سعر البيع − النقل − التحميل − رسم السوق. السعر الافتراضي = السعر المرجعي لهذا الشهر. المثال: 200 طن/شهر طين قص رخام إلى مصنع على بعد 25 كم.", "For a seller delivering to the buyer: avoided dump fee + sale price − freight − loading − market fee. Default price = this month's reference price. Example: 200 t/month marble slurry to a plant 25 km away.")}</p></div>
+        <div class="page-head"><div><span class="eyebrow">${L("حاسبة الربح", "Net-benefit calculator")}</span><h1>${L("كم يربح البائع بدل دفع كلفة المكب؟", "What does the seller gain instead of paying the dump?")}</h1><p>${L("للبائع الذي يوصل المادة إلى المشتري: التوفير من المكب + سعر البيع − النقل − التحميل − رسم السوق. السعر الافتراضي = السعر المعتاد لهذا الشهر. المثال: 200 طن/شهر طين قص رخام إلى مصنع على بعد 25 كم.", "For a seller delivering to the buyer: avoided dump fee + sale price − freight − loading − market fee. Default price = this month's reference price. Example: 200 t/month marble slurry to a plant 25 km away.")}</p></div>
           <div class="row"><span class="small muted">${L("سيناريو كلفة التخلّص", "Disposal scenario")}</span><div class="seg" id="scen"><button data-v="low">${L("منخفض 2", "Low 2")}</button><button data-v="base" class="on">${L("أساسي 3", "Base 3")}</button><button data-v="high">${L("مرتفع 5", "High 5")}</button></div></div></div>
         <div class="split">
           <form class="card" id="cf">
@@ -189,7 +189,7 @@
               <div class="kpis mt2" id="rKpis"></div></div>
             <div class="card mt2"><div class="card-head"><div><h3>${L("تفكيك الطن الواحد", "Per-tonne breakdown")}</h3><p class="sub">${L("ر.ع لكل طن", "OMR per tonne")}</p></div></div><div id="rWaterfall"></div></div>
             <div class="card mt2"><div class="card-head"><div><h3>${L("الحساسية للمسافة", "Sensitivity to distance")}</h3><p class="sub">${L("صافي البائع الشهري مقابل المسافة لكل سيناريو", "Monthly seller net vs distance, per scenario")}</p></div><div class="legend"><span><i style="background:#8A929A"></i>${L("منخفض", "Low")}</span><span><i style="background:#B8742A;height:4px"></i>${L("أساسي/الحالي", "Current")}</span><span><i style="background:#2F7D5B"></i>${L("مرتفع", "High")}</span></div></div><div id="rChart"></div></div>
-            <div class="card mt2"><h3>${L("الصيغة", "Formula")}</h3><div class="formula" id="rFormula"></div><p class="xs muted mt1">${L("ثاني أكسيد الكربون: معامل استبدال المادة البكر (تقدير) ناقص انبعاثات الشاحنة 0.09 كغ/طن·كم. النتائج تقديرية لأغراض العرض.", "CO₂: virgin-substitution factor (estimate) minus truck emissions 0.09 kg/t·km. Indicative results for demo.")}</p></div>
+            <div class="card mt2"><h3>${L("الصيغة", "Formula")}</h3><div class="formula" id="rFormula"></div><p class="xs muted mt1">${L("ثاني أكسيد الكربون: معامل استبدال المادة الجديدة (تقدير) ناقص انبعاثات الشاحنة 0.09 كغ/طن·كم. النتائج تقديرية لأغراض العرض.", "CO₂: virgin-substitution factor (estimate) minus truck emissions 0.09 kg/t·km. Indicative results for demo.")}</p></div>
           </div>
         </div></div></div>`;
     },
@@ -206,13 +206,13 @@
         $("#rAnnual").innerHTML = `${sign(r.annual)} <small>${L("ر.ع", "OMR")}</small>`;
         $("#rKpis").innerHTML = [
           ["", L("صافي لكل طن", "Net per tonne"), sign(r.perT, 2), L("ر.ع", "OMR")],
-          ["pos", L("وفر المشتري/شهر", "Buyer saving/mo"), sign(r.buyerSave), L("ر.ع", "OMR"), L("مقابل المادة البكر", "vs virgin material")],
+          ["pos", L("وفر المشتري/شهر", "Buyer saving/mo"), sign(r.buyerSave), L("ر.ع", "OMR"), L("مقابل المادة الجديدة", "vs virgin material")],
           ["cu", L("رسوم السوق/شهر", "Market fees/mo"), nf(r.platform, 1), L("ر.ع", "OMR"), L("الطرفان + اختبارات", "both sides + lab")],
           ["", L("CO₂ متجنَّب/شهر", "CO₂ avoided/mo"), sign(r.co2, 1), L("طن", "t")],
           ["dark", L("مسافة التعادل", "Break-even distance"), r.be > 0 ? nf(r.be, 1) : "0", L("كم", "km"), L("صافي = صفر", "net = 0")]
         ].map((k) => `<div class="kpi ${k[0]}"><div class="l">${k[1]}</div><div class="v">${k[2]}<small>${k[3]}</small></div>${k[4] ? `<div class="d">${k[4]}</div>` : ""}</div>`).join("");
         $("#rKpis").style.gridTemplateColumns = "repeat(auto-fit, minmax(122px, 1fr))";
-        const parts = [[L("تخلّص متجنَّب", "Avoided disposal"), v.disposal], [L("سعر البيع", "Sale price"), v.price], [L("النقل", "Transport") + ` (${nf(v.km)}×${v.rate})`, -v.km * v.rate], [L("التحميل", "Loading"), -v.loading], [L("رسم السوق", "Market fee"), -v.fee], [L("الصافي/طن", "Net/t"), r.perT]];
+        const parts = [[L("تكلفة رمي تم توفيرها", "Avoided disposal"), v.disposal], [L("سعر البيع", "Sale price"), v.price], [L("النقل", "Transport") + ` (${nf(v.km)}×${v.rate})`, -v.km * v.rate], [L("التحميل", "Loading"), -v.loading], [L("رسم السوق", "Market fee"), -v.fee], [L("الصافي/طن", "Net/t"), r.perT]];
         const mx = Math.max(...parts.map((p) => Math.abs(p[1]))) || 1;
         $("#rWaterfall").innerHTML = parts.map((p, i) => `<div class="row" style="flex-wrap:nowrap;margin-bottom:6px"><span class="small" style="width:150px;flex-shrink:0">${esc(p[0])}</span><div style="flex:1;height:22px;background:var(--marble);border-radius:6px;overflow:hidden"><div style="height:100%;width:${(Math.abs(p[1]) / mx) * 100}%;background:${i === parts.length - 1 ? (p[1] >= 0 ? "var(--graphite)" : "var(--red)") : p[1] >= 0 ? "var(--green)" : "var(--copper)"};border-radius:6px;transition:width .5s var(--ease)"></div></div><b class="small tnum" style="width:64px;text-align:end">${p[1] >= 0 ? "+" : "−"}${nf(Math.abs(p[1]), 2)}</b></div>`).join("");
         const xMax = Math.max(100, Math.ceil((r.be * 1.4) / 10) * 10, v.km + 10);

@@ -181,7 +181,7 @@
       const ps = p.particle === "" || p.particle == null ? null : +p.particle;
       const q = +p.qty || 0;
       if (pr.needs.minCaco3 && ca != null) {
-        if (ca >= pr.needs.minCaco3) why.push(L("نسبة CaCO₃ تحقق المواصفة", "CaCO₃ meets spec"));
+        if (ca >= pr.needs.minCaco3) why.push(L("نسبة الكالسيوم (CaCO₃) تحقق المواصفة", "CaCO₃ meets spec"));
         else { f *= ca >= pr.needs.minCaco3 - 5 ? 0.7 : 0.45; gaps.push(L("CaCO₃ أقل من " + pr.needs.minCaco3 + "% — يلزم فرز انتقائي", "CaCO₃ below " + pr.needs.minCaco3 + "% — selective sorting needed")); }
       }
       if (pr.needs.maxParticle && ps != null) {

@@ -193,7 +193,7 @@
   function allBids(key) { return lots(key).flatMap(simBids).concat(myBids(key)); }
   function placeBid(o) {
     const lot = lots().find((l) => l.id === o.lot);
-    if (!lot) return { error: L("اللوت غير موجود.", "Lot not found.") };
+    if (!lot) return { error: L("الكمية غير موجودة.", "Lot not found.") };
     const price = parseFloat(o.price);
     if (!(price > 0) || price > 10000) return { error: L("أدخل سعراً صحيحاً بالريال للطن.", "Enter a valid price in OMR per tonne.") };
     const key = session().key;
@@ -206,8 +206,8 @@
   function addLot(o) {
     const m = mat(o.mat); if (!m) return { error: L("اختر المادة.", "Choose a material.") };
     const t = parseFloat(o.tonnes), r = parseFloat(o.reserve);
-    if (!(t >= m.minLot)) return { error: L(`الحد الأدنى للوت ${m.minLot} طناً.`, `Minimum lot is ${m.minLot} t.`) };
-    if (t > 5000) return { error: L("الكمية كبيرة جداً للوت واحد.", "Too large for one lot.") };
+    if (!(t >= m.minLot)) return { error: L(`أقل كمية ${m.minLot} طناً.`, `Minimum lot is ${m.minLot} t.`) };
+    if (t > 5000) return { error: L("الكمية كبيرة جداً لعرض واحد.", "Too large for one lot.") };
     if (!(r > 0)) return { error: L("أدخل الحد الأدنى للسعر.", "Enter a reserve price.") };
     const key = session().key;
     const all = store.get(SKEYS.lots, []);
@@ -245,7 +245,7 @@
     const months = +o.months === 12 ? 12 : 6, kind = o.kind === "index" ? "index" : "fixed";
     const price = parseFloat(o.price), adj = parseFloat(o.adj) || 0;
     if (kind === "fixed" && !(price > 0)) return { error: L("أدخل السعر الثابت.", "Enter the fixed price.") };
-    if (kind === "index" && Math.abs(adj) > 50) return { error: L("الفرق عن المؤشر بين −50% و+50%.", "Index adjustment must be within ±50%.") };
+    if (kind === "index" && Math.abs(adj) > 50) return { error: L("الفرق عن متوسط الأسعار بين −50% و+50%.", "Index adjustment must be within ±50%.") };
     const all = store.get(SKEYS.offers, []);
     const rec = { id: "C-" + (201 + all.length), mat: o.mat, grade: ["A", "B", "C"].includes(o.grade) ? o.grade : "B", tpm: Math.round(tpm), months, kind, price: kind === "fixed" ? snap(price) : null, adj: kind === "index" ? adj : 0,
       place: PLACES[o.place] ? o.place : "MUD", seller: "YOU", ts: Date.now() };

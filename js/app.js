@@ -49,9 +49,9 @@
   const ROUTES = [
     { k: "", ar: "المزاد الأسبوعي", en: "Weekly auction", nav: ["المزاد", "Auction"], ic: "gavel", top: 1 },
     { k: "areas", ar: "الأسعار حسب المنطقة", en: "Prices by area", nav: ["الأسعار حسب المنطقة", "Prices by area"], tab: ["الأسعار", "Prices"], ic: "pin", top: 1 },
-    { k: "index", ar: "مؤشر الأسعار الشهري", en: "Monthly price index", nav: ["المؤشر", "Index"], ic: "data", top: 1 },
+    { k: "index", ar: "متوسط الأسعار الشهري", en: "Monthly price index", nav: ["متوسط الأسعار", "Index"], ic: "data", top: 1 },
     { k: "contracts", ar: "عقود التوريد", en: "Supply contracts", nav: ["العقود", "Contracts"], ic: "contract", top: 1 },
-    { k: "calc", ar: "حاسبة صافي العائد", en: "Net-benefit calculator", nav: ["الحاسبة", "Calculator"], ic: "calc", top: 1 },
+    { k: "calc", ar: "حاسبة الربح", en: "Net-benefit calculator", nav: ["الحاسبة", "Calculator"], ic: "calc", top: 1 },
     { k: "passport", ar: "شهادة الجودة", en: "Quality passport", ic: "passport" },
     { k: "members", ar: "دليل الأعضاء", en: "Member directory", ic: "companies" },
     { k: "refs", ar: "البيانات والمراجع", en: "Data & sources", ic: "refs" },
@@ -66,7 +66,7 @@
   const TABS = ["", "areas", "index", "contracts"];
   const SCREENS = (window.SCREENS = {});
   const BRAND = () => L("تدوير صناعي", "Tadweer");
-  const FULL_TITLE = () => L("تدوير صناعي — سوق منظّم للمواد الثانوية بصيغة البورصة", "Tadweer — a regulated by-products market, exchange-style");
+  const FULL_TITLE = () => L("تدوير صناعي — سوق منظّم للمواد الخام المتبقية", "Tadweer — a regulated by-products market, exchange-style");
 
   function route() {
     const h = (location.hash || "#/").replace(/^#\/?/, "");
@@ -85,15 +85,15 @@
       `<div class="dn-g">${L("المزيد", "More")}</div>` + more.map((r) => `<a href="#/${r.k}" class="${r.k === cur ? "on" : ""}">${icon(r.ic)}<span>${L(r.ar, r.en)}</span></a>`).join("");
     $("#tabbar").innerHTML = TABS.map((k) => { const r = ROUTES.find((x) => x.k === k); const t = r.tab || r.nav; return `<a href="#/${k}" class="${k === cur ? "on" : ""}">${icon(r.ic)}<span>${L(t[0], t[1])}</span></a>`; }).join("") +
       `<button type="button" data-open-drawer class="${TABS.includes(cur) ? "" : "on"}">${icon("more")}<span>${L("المزيد", "More")}</span></button>`;
-    $("#drawerFoot").innerHTML = `<p class="mb0">${L("المزادات والعطاءات والمؤشر محاكاة؛ الأرقام الحقيقية تُعرض مع مصادرها. أسماء الشركات في الدليل افتراضية.", "Auctions, bids and the index are simulated; real figures are shown with sources. Directory company names are fictional.")}</p><button class="btn btn-ghost btn-sm mt1" data-reset>${icon("reset")} ${L("إعادة ضبط العرض", "Reset demo")}</button>`;
+    $("#drawerFoot").innerHTML = `<p class="mb0">${L("المزادات والأسعار المقدّمة ومتوسط الأسعار تجريبي؛ الأرقام الحقيقية تُعرض مع مصادرها. أسماء الشركات في الدليل افتراضية.", "Auctions, bids and the index are simulated; real figures are shown with sources. Directory company names are fictional.")}</p><button class="btn btn-ghost btn-sm mt1" data-reset>${icon("reset")} ${L("إعادة ضبط العرض", "Reset demo")}</button>`;
     $("#langBtn").textContent = TDL.isEn() ? "عربي" : "EN";
-    $$("[data-i]").forEach((el) => { const k = el.getAttribute("data-i"); const d = { brand: ["تدوير صناعي", "Tadweer"], brandSub: ["سوق منظّم للمواد الثانوية · شمال الشرقية", "By-products market · N. Al Sharqiyah"], menu: ["كل الصفحات", "All pages"] }[k]; if (d) el.textContent = L(d[0], d[1]); });
+    $$("[data-i]").forEach((el) => { const k = el.getAttribute("data-i"); const d = { brand: ["تدوير صناعي", "Tadweer"], brandSub: ["سوق منظّم للمواد الخام المتبقية · شمال الشرقية", "By-products market · N. Al Sharqiyah"], menu: ["كل الصفحات", "All pages"] }[k]; if (d) el.textContent = L(d[0], d[1]); });
     const b = $(".brand"); if (b) b.setAttribute("aria-label", BRAND());
   }
   function closeMore() { const m = $("#moreMenu"), b = $("#moreBtn"); if (m) m.classList.remove("open"); if (b) b.setAttribute("aria-expanded", "false"); }
 
   function renderFoot() {
-    $("#foot").innerHTML = `<div class="wrap"><div class="disc"><b>${FULL_TITLE()}</b><p class="mt1">${L("نموذج أولي لسوق منظّم للمواد الثانوية من المحاجر والكسارات والمصانع في شمال الشرقية: مزاد أسبوعي، وأسعار حسب المنطقة، ومؤشر شهري، وعقود توريد. سوق سلعي لمواد مادية وليس بورصة أوراق مالية، ويعمل مع بيان نقل المخلّفات لدى بيئة دون أن يحلّ محلّه. ليس موقعاً رسمياً لأي جهة.", "A prototype regulated market for quarry, crusher and factory by-products in North Al Sharqiyah: a weekly auction, prices by area, a monthly index and supply contracts. A commodities market for physical materials, not a securities exchange; it works with be'ah's waste manifest and never replaces it. Not an official site of any entity.")}</p><span class="sim-tag">${L("المزادات والمؤشر محاكاة", "Auctions & index simulated")}</span> <span class="real-tag">${L("الأرقام الحقيقية بمصادرها", "Real figures sourced")}</span></div>
+    $("#foot").innerHTML = `<div class="wrap"><div class="disc"><b>${FULL_TITLE()}</b><p class="mt1">${L("نموذج أولي لسوق منظّم للمواد الخام المتبقية من المحاجر والكسارات والمصانع في شمال الشرقية: مزاد أسبوعي، وأسعار حسب المنطقة، ومتوسط أسعار شهري، وعقود توريد. سوق لمواد حقيقية وليس سوق أسهم، ويعمل مع تصريح نقل المخلفات لدى بيئة دون أن يحلّ محلّه. ليس موقعاً رسمياً لأي جهة.", "A prototype regulated market for quarry, crusher and factory by-products in North Al Sharqiyah: a weekly auction, prices by area, a monthly index and supply contracts. A commodities market for physical materials, not a securities exchange; it works with be'ah's waste manifest and never replaces it. Not an official site of any entity.")}</p><span class="sim-tag">${L("المزادات ومتوسط الأسعار تجريبي", "Auctions & index simulated")}</span> <span class="real-tag">${L("الأرقام الحقيقية بمصادرها", "Real figures sourced")}</span></div>
       <div><p class="mb0">${L("روابط", "Links")}</p><p class="mt1 mb0"><a href="#/rules">${L("القواعد", "Rules")}</a> · <a href="#/refs">${L("البيانات والمراجع", "Data & sources")}</a> · <a href="#/members">${L("دليل الأعضاء", "Members")}</a> · <a href="#/invest">${L("للمستثمرين", "Investors")}</a></p><p class="mt1"><button class="btn btn-light btn-sm" data-reset>${icon("reset")} ${L("إعادة ضبط بيانات العرض", "Reset demo data")}</button></p><p class="xs">© 2026 · ${L("نموذج أولي", "Prototype")}</p></div></div>`;
   }
 
@@ -159,7 +159,7 @@
   function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("show"), 2800); }
 
   function resetDemo() {
-    modal(`<h3>${L("إعادة ضبط العرض", "Reset demo")}</h3><p class="muted">${L("سيتم حذف عطاءاتك ولوتاتك وعروض العقود وطلباتها وشهادات الجودة التي أضفتها في هذا المتصفح.", "This removes your bids, lots, contract offers and requests, and certificates in this browser.")}</p><div class="row"><button class="btn btn-dark" id="doReset">${icon("reset")} ${L("نعم، أعد الضبط", "Yes, reset")}</button><button class="btn btn-ghost" data-close>${L("إلغاء", "Cancel")}</button></div>`, (card) => {
+    modal(`<h3>${L("إعادة ضبط العرض", "Reset demo")}</h3><p class="muted">${L("سيتم حذف أسعارك وكمياتك المعروضة وعروض العقود وطلباتها وشهادات الجودة التي أضفتها في هذا المتصفح.", "This removes your bids, lots, contract offers and requests, and certificates in this browser.")}</p><div class="row"><button class="btn btn-dark" id="doReset">${icon("reset")} ${L("نعم، أعد الضبط", "Yes, reset")}</button><button class="btn btn-ghost" data-close>${L("إلغاء", "Cancel")}</button></div>`, (card) => {
       card.querySelector("#doReset").addEventListener("click", () => { store.reset(); TDL.resetAlloc(); TDM.reset(); closeModal(); toast(L("تمت إعادة ضبط بيانات العرض", "Demo data reset")); render(); });
     });
   }

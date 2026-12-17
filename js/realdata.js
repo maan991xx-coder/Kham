@@ -425,7 +425,7 @@ window.TD_REAL = {
   {
    "id": "madayn_beah_manifest",
    "category": "beah",
-   "label_ar": "برنامج مدائن × بيئة (نظام البيان/المانيفست)",
+   "label_ar": "برنامج مدائن × بيئة (نظام تصريح النقل)",
    "label_en": "Madayn × be'ah industrial waste programme (manifest)",
    "value": "Signed Feb 2026: factories register on be'ah e-system; mandatory Manifest before transport",
    "unit": "-",
@@ -665,7 +665,7 @@ window.TD_REAL = {
    "hi": 2.1,
    "as_of": "2026-12-17",
    "confidence": "published",
-   "note_ar": "سعر مرجعي حكومي خليجي للرمل المعاد تدويره من الجابرو (أشغال قطر) كبديل لغبار الكسارات — ليس سعراً عُمانياً.",
+   "note_ar": "سعر معتاد حكومي خليجي للرمل المعاد تدويره من الجابرو (أشغال قطر) كبديل لغبار الكسارات — ليس سعراً عُمانياً.",
    "note_en": "GCC government reference price for recycled gabbro sand (Qatar Ashghal) used as a proxy for crusher dust — not an Omani price.",
    "refs": [
     {
@@ -699,7 +699,7 @@ window.TD_REAL = {
   },
   "MRB-FIN": {
    "method": "indicative",
-   "note_ar": "لا يوجد سعر عُماني منشور لبودرة الرخام الخام. النطاق تقدير؛ وسقفه الأعلى سعر كربونات الكالسيوم المطحونة المعالجة (FOB) بعد الطحن والتصنيف.",
+   "note_ar": "لا يوجد سعر عُماني منشور لبودرة الرخام الخام. السعر المعتاد تقدير؛ وسقفه الأعلى سعر كربونات الكالسيوم المطحونة المعالجة (FOB) بعد الطحن والتصنيف.",
    "note_en": "No published Omani price for raw marble fines. The band is an estimate; its ceiling is the FOB price of processed ground calcium carbonate after milling and classification.",
    "refs": [
     {
@@ -749,7 +749,7 @@ window.TD_REAL = {
   },
   "SLB-OFC": {
    "method": "indicative",
-   "note_ar": "قصاصات الألواح تُباع بجزء صغير من سعر الألواح المصقولة العُمانية؛ النطاق تقدير.",
+   "note_ar": "قصاصات الألواح تُباع بجزء صغير من سعر الألواح المصقولة العُمانية؛ السعر المعتاد تقدير.",
    "note_en": "Slab offcuts sell at a small fraction of polished Omani slab prices; the band is an estimate.",
    "refs": [
     {
@@ -765,7 +765,7 @@ window.TD_REAL = {
   },
   "MRB-BLK": {
    "method": "indicative",
-   "note_ar": "بقايا الكتل تُسعَّر قريباً من متوسط سعر بيع الخامات في عُمان؛ النطاق تقدير.",
+   "note_ar": "بقايا الكتل تُسعَّر قريباً من متوسط سعر بيع الخامات في عُمان؛ السعر المعتاد تقدير.",
    "note_en": "Block offcuts price close to Oman's average ore sale value; the band is an estimate.",
    "refs": [
     {
@@ -831,7 +831,7 @@ window.TD_REAL = {
   },
   "WOD-SAW": {
    "method": "indicative",
-   "note_ar": "لا يوجد سعر منشور موثّق لنشارة الخشب في عُمان؛ النطاق تقدير.",
+   "note_ar": "لا يوجد سعر منشور موثّق لنشارة الخشب في عُمان؛ السعر المعتاد تقدير.",
    "note_en": "No verified published price for sawdust in Oman; the band is an estimate.",
    "refs": []
   }
