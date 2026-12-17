@@ -30,10 +30,6 @@
         ${qhead(1, L("من يأخذ المادة؟", "Who takes the material?"), L("مصانع ومزارع وورش داخل شمال الشرقية. هم ياخذونها بشاحنتهم أو نرتب لهم شاحنة، وصاحب المحجر أو المصنع ما يدفع شي.", "Plants, farms and workshops inside North Al Sharqiyah. They haul it with their own truck or we arrange one, and the quarry or factory pays nothing."))}
         <div class="tbl-wrap"><table class="tbl wrapcells four-t"><thead><tr><th>${L("المادة", "Material")}</th><th>${L("من يأخذها", "Who takes it")}</th><th>${L("وين موجودة (أمثلة)", "Where it is (examples)")}</th></tr></thead>
           <tbody>${M.MATS.map(row).join("")}</tbody></table></div>
-        <div class="cta2">
-          <a class="bigbtn b-sell" href="${M.wa(L("السلام عليكم، عندي مادة متبقية وأبغى أحد ياخذها", "Hello, I have leftover material and want someone to take it"))}" target="_blank" rel="noopener noreferrer">${icon("quarry")}<span><b>${L("عندي مادة", "I have material")}</b><small>${L("أرسل صورة الكومة ومكانها على واتساب", "Send a photo of the pile and its place on WhatsApp")}</small></span></a>
-          <a class="bigbtn b-wa" href="${M.wa(L("السلام عليكم، أحتاج مادة لمصنعي أو مزرعتي", "Hello, I need a material for my plant or farm"))}" target="_blank" rel="noopener noreferrer">${U.waIcon}<span><b>${L("أحتاج مادة", "I need material")}</b><small>${L("قل لنا وش تحتاج ووين أنت", "Tell us what you need and where you are")}</small></span></a>
-        </div>
         <p class="xs muted mt1 mb0">${U.demoTag()} ${L("أماكن المواد أمثلة للعرض. الفريق يحصرها ميدانياً.", "Locations are examples; the team surveys them in the field.")}</p>
       </div></div>`;
     }

@@ -31,8 +31,6 @@
   const matOptions = (sel, any) => (any ? `<option value="">${L("كل المواد", "All materials")}</option>` : "") + M.MATS.map((m) => `<option value="${m.k}"${m.k === sel ? " selected" : ""}>${esc(L(m.ar, m.en))}</option>`).join("");
   const wilOptions = (sel, any) => (any ? `<option value="">${L("كل الولايات", "All wilayat")}</option>` : "") + M.WIL.map((w) => `<option value="${w.k}"${w.k === sel ? " selected" : ""}>${esc(L(w.ar, w.en))}${w.noteAr ? " (" + esc(L(w.noteAr, w.noteEn)) + ")" : ""}</option>`).join("");
 
-  const waIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.2.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg>';
-  const waBtn = (text, label, cls) => `<a class="btn btn-wa ${cls || "btn-sm"}" href="${M.wa(text)}" target="_blank" rel="noopener noreferrer">${waIcon}<span>${label || L("واتساب", "WhatsApp")}</span></a>`;
 
   function realItem(it) {
     const raw = it.value == null ? "—" : String(it.value).replace(/Manifest/g, "transport permit");
@@ -42,5 +40,5 @@
 
   function printPage() { try { window.print(); } catch (e) { TDA.toast(L("الطباعة غير متاحة هنا — افتح الصفحة في نافذة مستقلة", "Printing is not available here — open the page in its own window")); } }
 
-  window.TDU = { pf, num, rial, perT, tonnes, demoTag, propTag, estTag, realTag, confTag, verdict, level, host, srcLink, head, matOptions, wilOptions, waBtn, waIcon, realItem, printPage };
+  window.TDU = { pf, num, rial, perT, tonnes, demoTag, propTag, estTag, realTag, confTag, verdict, level, host, srcLink, head, matOptions, wilOptions, realItem, printPage };
 })();

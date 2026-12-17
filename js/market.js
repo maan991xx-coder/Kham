@@ -1,9 +1,5 @@
 /* Tadweer — the data model for "تدوير صناعي" in North Al Sharqiyah.
-   Plain data + small helpers, no DOM. Everything marked demo:true is an example (shown with the tag "مثال").
-
-   ⚠ PLACEHOLDER: WhatsApp number of the team. Replace with the real number (international format, digits only)
-   before showing the site to anyone. */
-const TD_WA_NUMBER = "96890000000"; // PLACEHOLDER — not a real number
+   Plain data + small helpers, no DOM. Everything marked demo:true is an example (shown with the tag "مثال"). */
 
 (function () {
   "use strict";
@@ -135,8 +131,6 @@ const TD_WA_NUMBER = "96890000000"; // PLACEHOLDER — not a real number
   /* offers that could serve a request: same material, close enough */
   const matchesFor = (r) => offers().filter((o) => o.mat === r.mat && km(o.wil, r.wil) <= 50);
 
-  /* ---------- WhatsApp link (no request is made; it is only a link) ---------- */
-  const wa = (text) => "https://wa.me/" + TD_WA_NUMBER + "?text=" + encodeURIComponent(text);
 
   /* ---------- auction: only when enough of one material is pooled ---------- */
   const AUCTION_MIN_T = 500;
@@ -150,5 +144,5 @@ const TD_WA_NUMBER = "96890000000"; // PLACEHOLDER — not a real number
   ];
 
   window.TDM = { TRUTH, WIL, SINAW, wil, wilName, ROADS, km, LOCAL_KM, TRUCK_T, BANDS, trip, FEES, MATS, mat, matName, STARTERS, LEVELS,
-    DEMO_OFFERS, offers, userOffers, addOffer, DEMO_REQ, requests, userRequests, addRequest, matchesFor, wa, AUCTION_MIN_T, SOURCES };
+    DEMO_OFFERS, offers, userOffers, addOffer, DEMO_REQ, requests, userRequests, addRequest, matchesFor, AUCTION_MIN_T, SOURCES };
 })();
