@@ -36,16 +36,10 @@
   S.rounds = {
     html(params) {
       const sel = M.DEMO_ROUNDS.find((r) => r.id === params[0]) || M.DEMO_ROUNDS[0];
-      const steps = [
-        ["factory", L("المصنع يحط كمية 6 أشهر", "The factory puts in 6 months of output"), L("مرة وحدة، بسعر واحد للطن واصل.", "Once, at one delivered price per tonne.")],
-        ["coin", L("أنت تحط مبلغ — من 10 ر.ع", "You put in an amount — from 10 OMR"), L("مو لازم تاخذ 20 طن. خذ على قد فلوسك.", "No need to take 20 t. Take what your money buys.")],
-        ["split", L("كل واحد ياخذ حسب مبلغه", "Everyone gets a share by amount"), L("لو الطلب أكثر من الكمية، ننقص الكل بنفس النسبة ونرجّع الباقي.", "If demand is above the quantity, everyone is scaled by the same ratio and the rest is refunded.")]
-      ];
       return `<div class="page pg-rounds">
         <section class="wrap phead3d" data-tilt-zone>
-          <p class="eyebrow">${L("مو مزاد · توزيع عادل", "Not an auction · a fair split")}</p>
           ${U.h3d(L("جولة التوزيع *كل *6 *أشهر", "The *6-month distribution *round").split(" "))}
-          <div class="steps3">${steps.map(([ic, t, d], i) => `<div class="st reveal" style="--d:${i}"><span class="st-n">${U.num(i + 1)}</span>${icon(ic)}<div><b>${t}</b><p>${d}</p></div></div>`).join("")}</div>
+          <p class="lead">${L("حط مبلغك، وخذ حصتك", "Put in an amount, get your share")}</p>
         </section>
 
         <section class="wrap" aria-label="${L("الجولات", "Rounds")}">

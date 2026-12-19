@@ -235,3 +235,4 @@ html[dir="rtl"] .mp-peek .ic { transform: scaleX(-1); }
   .rx-filters .chip, .kx-filter .chip, .mp-tgs .chip, .mp-base button, .mp-list summary, .rx-of .btn, .kx-sec .btn-sm { min-height: 44px; }
   .leaflet-bar a { width: 44px !important; height: 44px !important; line-height: 44px !important; }
 }
+.rx-head .rx-bar { margin: 4px 0 14px; }

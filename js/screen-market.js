@@ -43,23 +43,16 @@
         <section class="hero wrap" data-tilt-zone aria-labelledby="heroH">
           <div class="hero-bg" aria-hidden="true">${texture("marble", "herobg", 1200, 500)}</div>
           <div class="hero-txt">
-            <p class="eyebrow">${L("سوق بالتجزئة · شمال الشرقية", "Retail market · North Al Sharqiyah")}</p>
-            <div id="heroH">${U.h3d(L("مواد خام متبقية، *بالكيس أو بالطن", "Leftover raw materials, *by the bag or tonne").split(" "))}</div>
-            <p class="lead">${L("مصانع ومحاجر شمال الشرقية تعرض اللي زاد عندها. تشتري كمية صغيرة، ونوصّلها لك مع غيرك في نفس الشاحنة.", "Factories and quarries in North Al Sharqiyah list what they have left. Buy a small amount and we deliver it with others on the same truck.")}</p>
-            <div class="row hero-cta"><a class="btn btn-cu" href="#offers" data-scroll>${icon("bag")} ${L("شوف العروض", "See listings")}</a><button type="button" class="btn btn-ghost" data-sell>${icon("factory")} ${L("عندك مادة؟ اعرضها", "Have material? List it")}</button></div>
-            <div class="hstats">
-              <div><b data-count="${all.length}">0</b><span>${L("عرض", "listings")}</span></div>
-              <div><b data-count="${tonnes}">0</b><span>${L("طن معروض", "tonnes listed")}</span></div>
-              <div><b data-count="6">0</b><span>${L("ولايات", "wilayat")}</span></div>
-              <div><b><span data-count="${M.COMMISSION * 100}">0</span>%</b><span>${L("عمولة المشغّل (مقترح)", "operator fee (proposed)")}</span></div>
-            </div>
+            <div id="heroH">${U.h3d(L("السوق *بالتجزئة", "The retail *market").split(" "))}</div>
+            <p class="lead">${L("مواد خام متبقية، بالكيس أو بالطن", "Leftover materials, by bag or tonne")}</p>
+            <div class="row hero-cta"><button type="button" class="btn btn-ghost" data-sell>${icon("factory")} ${L("اعرض مادتك", "List your material")}</button></div>
           </div>
           <div class="hero-art" aria-hidden="true"><div class="stack" data-tilt>${stack}</div></div>
         </section>
 
         <section class="wrap offers" id="offers" aria-labelledby="offH">
           <div class="sec-h">
-            <div><h2 id="offH" class="h2">${L("وش معروض الحين", "On offer now")}</h2><p class="muted">${L("اسحب يمين ويسار. اضغط أي عرض تشوف السعر بالتفصيل.", "Swipe sideways. Tap any listing for the full price.")}</p></div>
+            <h2 id="offH" class="sr-only">${L("العروض", "Listings")}</h2>
             <label class="me-pick">${icon("pin")}<span>${L("أنا في", "I'm in")}</span><select id="meWil" aria-label="${L("ولايتك", "Your wilayat")}">${U.wilOptions(me())}</select></label>
           </div>
           <div class="chips" role="group" aria-label="${L("نوع المادة", "Material type")}">
@@ -69,15 +62,6 @@
           <div class="rail-wrap" data-rail>
             <div class="rail" id="rail" tabindex="0" aria-label="${L("العروض", "Listings")}">${railHtml()}</div>
             <div class="rail-nav"><button type="button" class="rbtn" data-prev aria-label="${L("السابق", "Previous")}">${icon("chev", "flip")}</button><button type="button" class="rbtn" data-next aria-label="${L("التالي", "Next")}">${icon("chev")}</button></div>
-          </div>
-        </section>
-
-        <section class="wrap how reveal" aria-labelledby="howH">
-          <div class="how-card">
-            <div class="how-t"><h2 id="howH" class="h2">${L("كيف نحسب السعر؟", "How is the price made?")}</h2>
-              <p>${L("نفس المعادلة في كل مكان بالموقع. ما فيه رسوم مخفية.", "The same equation everywhere on the site. No hidden fees.")}</p>
-              <p class="xs">${U.commissionNote()} ${U.estTag()}</p></div>
-            <div class="how-eq">${(() => { const l = M.listing("l1"); const b = M.price(l, 1, me()); return U.equation(b) + `<p class="xs muted mt1">${L("مثال: 1 طن", "Example: 1 t of")} ${esc(M.matName(l.mat))} ${L("واصل إلى", "delivered to")} ${esc(M.wilName(me()))}. ${L("الكميات الصغيرة تركب شاحنة مشتركة، فتدفع نصيبك من النقلة فقط.", "Small amounts ride a shared truck, so you pay only your share of the trip.")}</p>`; })()}</div>
           </div>
         </section>
       </div>`;
