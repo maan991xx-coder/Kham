@@ -63,16 +63,16 @@
       <div class="cert-wm" aria-hidden="true">${texture("marble", "cert" + type, 800, 560)}</div>
       <div class="cert-in">
         <header class="cert-top"><span class="cert-brand"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#1E2227"/><path d="M11 25.5 20 11l9 14.5" fill="none" stroke="#F3F0EA" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M14.5 29h11" stroke="#B8742A" stroke-width="3" stroke-linecap="round"/><circle cx="20" cy="21.5" r="2.4" fill="#B8742A"/></svg><span><b>${L("تدوير صناعي", "Tadweer")}</b><small>${L("شمال الشرقية · سلطنة عُمان", "North Al Sharqiyah · Oman")}</small></span></span><span class="cert-no" dir="ltr">${refNo}</span></header>
-        <p class="cert-kicker">${seller ? L("للمصنع البائع", "For the selling factory") : L("للمشتري · للمستثمرين وتقارير الاستدامة والمحتوى المحلي", "For the buyer · for investors, ESG and local-content reports")}</p>
+        <p class="cert-kicker">${seller ? L("للمصنع البائع", "For the selling factory") : L("للمشتري", "For the buyer")}</p>
         <h2 class="cert-title">${seller ? L("شهادة تخلّص من مواد خام متبقية", "Certificate of Disposal of Leftover Raw Materials") : L("شهادة استلام واستخدام مواد خام متبقية", "Certificate of Receipt and Use of Leftover Raw Materials")}</h2>
         <p class="cert-body">${body}</p>
         <dl class="cert-facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
         <footer class="cert-foot">
           <div class="cert-qr">${U.qr(refNo, 92)}<small>${L("رمز تحقق تجريبي", "Demo verification code")}</small></div>
-          <div class="cert-sign"><span>${L("المشغّل", "Operator")}</span><i></i><small>${L("فريق تدوير صناعي", "Tadweer team")}</small></div>
+          <div class="cert-sign"><span>${L("توثيق هيئة البيئة", "Environment Authority")}</span><i></i><small>${L("ختم الجهة الحكومية · مقترح", "Government stamp · proposed")}</small></div>
           <div class="cert-seal" aria-hidden="true"><span>${L("تدوير", "TADWEER")}</span></div>
         </footer>
-        <p class="cert-note">${L("نموذج تجريبي من مشروع طلابي — ليست وثيقة رسمية.", "A demo from a student project — not an official document.")}</p>
+        <p class="cert-note">${L("تُوثَّق من هيئة البيئة عند التشغيل (مقترح) · هذه نسخة تجريبية.", "Verified by the Environment Authority in operation (proposed) · this is a demo copy.")}</p>
       </div>
     </article>`;
   }
@@ -111,9 +111,8 @@
       const lr = store.get("td_lastround", null), pu = M.purchases()[0];
       return `<div class="page pg-certs">
         <section class="wrap cert-head" data-tilt-zone>
-          <p class="eyebrow">${L("قابلة للطباعة", "Printable")}</p>
           ${U.h3d(L("الشهادات", "Certificates").split(" "))}
-          <p class="lead">${L("كل عملية في المنصة تطلع لها شهادة: للمصنع اللي تخلّص من المادة، وللمشتري اللي استلمها واستخدمها.", "Every deal on the platform gets a certificate: for the factory that disposed of the material, and for the buyer who received and used it.")}</p>
+          <p class="lead">${L("للمصنع البائع وللمشتري", "For the seller and the buyer")}</p>
         </section>
         <section class="wrap cert-wrap">
           <div class="cert-side no-print">
@@ -122,14 +121,13 @@
               <a role="tab" href="#/certificates/buyer" class="tab${type === "buyer" ? " on" : ""}" aria-selected="${type === "buyer"}">${icon("bag")}<span><b>${L("شهادة استلام", "Receipt")}</b><small>${L("للمشتري", "for the buyer")}</small></span></a>
             </div>
             <div class="card-xl cf-card">
-              ${fromP ? `<p class="okline small">${icon("check")} ${type === "seller" || (params[1] || "").indexOf("round-") === 0 ? L("معبّأة من الجولة اللي أغلقتها", "Filled from the round you closed") : L("معبّأة من شرائك", "Filled from your purchase")}</p>` : ""}
-              <div class="row prefill">${type === "seller" ? (lr ? `<a class="chip" href="#/certificates/seller/${lr.id}">${icon("rounds")} ${L("من آخر جولة أغلقتها", "From the last round you closed")}</a>` : `<a class="chip" href="#/rounds">${icon("rounds")} ${L("أغلق جولة تجريبية أولاً", "Close a demo round first")}</a>`) : `${lr && lr.me ? `<a class="chip" href="#/certificates/buyer/round-${lr.id}">${icon("rounds")} ${L("من آخر جولة", "From the last round")}</a>` : ""}${pu ? `<a class="chip" href="#/certificates/buyer/${pu.id}">${icon("bag")} ${L("من آخر شراء", "From the last purchase")}</a>` : `<a class="chip" href="#/">${icon("bag")} ${L("اشترِ من السوق أولاً", "Buy on the market first")}</a>`}`}</div>
+              ${fromP ? `<p class="okline small">${icon("check")} ${type === "seller" || (params[1] || "").indexOf("round-") === 0 ? L("معبّأة من آخر توزيع", "Filled from the round you closed") : L("معبّأة من شرائك", "Filled from your purchase")}</p>` : ""}
+              <div class="row prefill">${type === "seller" ? (lr ? `<a class="chip" href="#/certificates/seller/${lr.id}">${icon("rounds")} ${L("من آخر توزيع", "From the last round you closed")}</a>` : `<a class="chip" href="#/rounds">${icon("rounds")} ${L("جرّب توزيع أولاً", "Close a demo round first")}</a>`) : `${lr && lr.me ? `<a class="chip" href="#/certificates/buyer/round-${lr.id}">${icon("rounds")} ${L("من آخر توزيع", "From the last round")}</a>` : ""}${pu ? `<a class="chip" href="#/certificates/buyer/${pu.id}">${icon("bag")} ${L("من آخر شراء", "From the last purchase")}</a>` : `<a class="chip" href="#/">${icon("bag")} ${L("اشترِ من السوق أولاً", "Buy on the market first")}</a>`}`}</div>
               <div id="cfBox">${form(type, d)}</div>
               <div class="row">
                 <button type="button" class="btn btn-cu" id="cGen">${icon("spark")} ${L("أنشئ الشهادة", "Generate certificate")}</button>
                 <button type="button" class="btn btn-dark" id="cPrint">${icon("print")} ${L("اطبع", "Print")}</button>
               </div>
-              <p class="xs muted mb0">${L("الطباعة تطلع الشهادة وحدها. تقدر تحفظها PDF من نافذة الطباعة.", "Printing shows only the certificate. You can save it as PDF from the print dialog.")}</p>
             </div>
           </div>
           <div class="cert-stage" id="certOut" aria-live="polite">${cert(type, d)}</div>

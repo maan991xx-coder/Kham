@@ -27,7 +27,7 @@
     return `<button type="button" class="rc${sel ? " on" : ""}" data-round="${r.id}" aria-pressed="${sel}">
       <span class="rc-art">${texture(m.tex, r.id, 320, 140)}</span>
       <span class="rc-bd"><span class="rc-n">${esc(L(m.ar, m.en))}</span>
-      <span class="rc-q">${U.num(nf(r.capacityT))} ${L("طن لـ 6 أشهر", "t for 6 months")} ${U.demoTag()}</span>
+      <span class="rc-q">${U.num(nf(r.capacityT))} ${L("طن", "t for 6 months")} ${U.demoTag()}</span>
       <span class="bar" aria-hidden="true"><i data-fill="${Math.min(1, fill)}"></i></span>
       <span class="rc-f"><span>${U.pct(fill)} ${L("محجوز", "requested")}</span><span>${icon("rounds")} ${leftTxt(r)}</span></span></span>
     </button>`;
@@ -36,16 +36,10 @@
   S.rounds = {
     html(params) {
       const sel = M.DEMO_ROUNDS.find((r) => r.id === params[0]) || M.DEMO_ROUNDS[0];
-      const steps = [
-        ["factory", L("المصنع يحط كمية 6 أشهر", "The factory puts in 6 months of output"), L("مرة وحدة، بسعر واحد للطن واصل.", "Once, at one delivered price per tonne.")],
-        ["coin", L("أنت تحط مبلغ — من 10 ر.ع", "You put in an amount — from 10 OMR"), L("مو لازم تاخذ 20 طن. خذ على قد فلوسك.", "No need to take 20 t. Take what your money buys.")],
-        ["split", L("كل واحد ياخذ حسب مبلغه", "Everyone gets a share by amount"), L("لو الطلب أكثر من الكمية، ننقص الكل بنفس النسبة ونرجّع الباقي.", "If demand is above the quantity, everyone is scaled by the same ratio and the rest is refunded.")]
-      ];
       return `<div class="page pg-rounds">
         <section class="wrap phead3d" data-tilt-zone>
-          <p class="eyebrow">${L("مو مزاد · توزيع عادل", "Not an auction · a fair split")}</p>
-          ${U.h3d(L("جولة التوزيع *كل *6 *أشهر", "The *6-month distribution *round").split(" "))}
-          <div class="steps3">${steps.map(([ic, t, d], i) => `<div class="st reveal" style="--d:${i}"><span class="st-n">${U.num(i + 1)}</span>${icon(ic)}<div><b>${t}</b><p>${d}</p></div></div>`).join("")}</div>
+          ${U.h3d(L("التوزيع *الجماعي", "Group *distribution").split(" "))}
+          <p class="lead">${L("لما يكتمل الطلب، أو 6 أشهر", "When the order fills, or 6 months")}</p>
         </section>
 
         <section class="wrap" aria-label="${L("الجولات", "Rounds")}">
@@ -145,11 +139,11 @@
     const amt = mine ? mine.amount : 50;
     return `<div class="rp">
       <div class="rp-info card-xl">
-        <div class="rp-top"><div class="rp-tx">${texture(m.tex, r.id + "p", 200, 200)}</div><div><h2 class="h2">${esc(L(m.ar, m.en))} ${U.demoTag()}</h2><p class="muted mb0">${icon("factory")} ${esc(L(r.sAr, r.sEn))} · ${esc(M.wilName(r.wil))} · <b>${U.num(nf(r.capacityT))} ${L("طن", "t")}</b> ${L("على 6 أشهر", "over 6 months")}</p></div></div>
+        <div class="rp-top"><div class="rp-tx">${texture(m.tex, r.id + "p", 200, 200)}</div><div><h2 class="h2">${esc(L(m.ar, m.en))} ${U.demoTag()}</h2><p class="muted mb0">${icon("factory")} ${esc(L(r.sAr, r.sEn))} · ${esc(M.wilName(r.wil))} · <b>${U.num(nf(r.capacityT))} ${L("طن", "t")}</b> ${L("كحد أقصى 6 أشهر", "over 6 months")}</p></div></div>
         <h3 class="h4">${L("سعر الطن واصل لأي ولاية في شمال الشرقية", "Price per tonne, delivered anywhere in North Al Sharqiyah")}</h3>
         ${U.equation(pr, { small: 1, d: 2 })}
         <div class="fillbox"><div class="bar big${fill > 1 ? " over" : ""}"><i id="rBar" data-fill="${Math.min(1, fill)}"></i></div><p id="rFill" class="small">${fillTxt(fill)}</p></div>
-        <div class="cd" aria-label="${L("الوقت المتبقي", "Time left")}">${icon("rounds")}<div><small>${L("تُغلق الجولة بعد", "Round closes in")}</small><b>${c.months ? `<span class="cd-n">${U.num(c.months)}</span> ${L(c.months === 1 ? "شهر" : c.months === 2 ? "شهرين" : "أشهر", "mo")} ` : ""}<span class="cd-n">${U.num(c.days)}</span> ${L("يوم", "days")}</b></div><span class="xs muted">${U.fmtDate(closeAt(r))}</span></div>
+        <div class="cd" aria-label="${L("الوقت المتبقي", "Time left")}">${icon("rounds")}<div><small>${L("آخر موعد للتوزيع", "Round closes in")}</small><b>${c.months ? `<span class="cd-n">${U.num(c.months)}</span> ${L(c.months === 1 ? "شهر" : c.months === 2 ? "شهرين" : "أشهر", "mo")} ` : ""}<span class="cd-n">${U.num(c.days)}</span> ${L("يوم", "days")}</b></div><span class="xs muted">${U.fmtDate(closeAt(r))}</span></div>
         ${l && l.noteAr ? `<p class="caveat">${icon("shield")} ${esc(L(l.noteAr, l.noteEn))}</p>` : ""}
       </div>
       <div class="rp-put card-xl dark">
@@ -164,7 +158,7 @@
         </div>
         ${mine ? `<p class="xs okline">${icon("check")} ${L("مبلغك في الجولة:", "Your amount in the round:")} ${U.rial(mine.amount)}</p>` : ""}
         <div class="sep-l"></div>
-        <button type="button" class="btn btn-glass btn-block" id="rClose">${icon("split")} ${L("جرّب: أغلق الجولة الحين (مثال)", "Try it: close the round now (demo)")}</button>
+        <button type="button" class="btn btn-glass btn-block" id="rClose">${icon("split")} ${L("جرّب: اكتمل الطلب، وزّع الحين (مثال)", "Try it: close the round now (demo)")}</button>
         <p class="xs dim mb0">${L("الإغلاق تجربة فقط: نحسب النتيجة لـ 8 مشترين أمثلة + أنت.", "Closing is only a demo: we compute the result for 8 example buyers + you.")}</p>
       </div>
     </div>`;

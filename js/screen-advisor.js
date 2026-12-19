@@ -103,7 +103,7 @@
         <div class="cmp-r"><span>${L("من هنا مع النقل والعمولة والمعالجة", "From here with transport, fee and processing")}</span><span class="cbar ours"><i data-fill="${a.ours / max}"></i></span><b>~${U.num(U.pf(a.ours, 1))} ${U.perT()}</b></div>
         ${a.save > 0 ? `<p class="save">${L("توفّر", "You save")} <b>~${U.num(nf(a.save * 100))}%</b> · ${L("تقريباً", "about")} ${U.rial((a.newP - a.ours) * q)} ${L("في الشهر", "a month")}</p>` : `<p class="save no">${L("ما فيه توفير واضح هنا — الأفضل تشتري جديد.", "No clear saving here — buying new is better.")}</p>`}
       </div>` : ""}
-      <div class="row">${l.round ? `<a class="btn btn-sm btn-cu" href="#/rounds/${l.round}">${icon("rounds")} ${L("ادخل جولة التوزيع", "Join the round")}</a>` : ""}<a class="btn btn-sm btn-ghost" href="#/">${icon("market")} ${L("شوف السوق", "See the market")}</a></div>
+      <div class="row">${l.round ? `<a class="btn btn-sm btn-cu" href="#/rounds/${l.round}">${icon("rounds")} ${L("ادخل التوزيع", "Join the round")}</a>` : ""}<a class="btn btn-sm btn-ghost" href="#/">${icon("market")} ${L("شوف السوق", "See the market")}</a></div>
     </div>`;
   }
 
@@ -113,11 +113,8 @@
       return `<div class="page pg-adv">
         <section class="wrap adv">
           <div class="adv-intro" data-tilt-zone>
-            <p class="eyebrow">${L("يشتغل بدون إنترنت", "Works offline")}</p>
             ${U.h3d(L("المستشار *الذكي", "The smart *advisor").split(" "))}
-            <p class="lead">${L("قل له وش شغلك، وكم تحتاج بالشهر، ووين أنت. يقول لك وش يناسبك من المعروض، وكم توفّر.", "Tell it what you do, how much you need a month, and where you are. It tells you what fits from the listings, and how much you save.")}</p>
-            <div class="adv-ex"><small>${L("جرّب تكتب:", "Try typing:")}</small>${ex.map((e) => `<button type="button" class="chip chip-ex" data-ex="${esc(e)}">${esc(e)}</button>`).join("")}</div>
-            <p class="honest">${icon("shield")} ${L("المستشار في هذا النموذج مبني على قواعد وأرقام تقديرية.", "In this prototype the advisor is built on rules and estimated numbers.")}</p>
+            <p class="lead">${L("يساعدك تعرف احتياجك", "Helps you find what you need")}</p>
           </div>
           <div class="chat card-xl" aria-label="${L("المحادثة", "Conversation")}">
             <div class="chat-h"><span class="bot-av" aria-hidden="true">${icon("spark")}</span><div><b>${L("المستشار", "Advisor")}</b><small>${L("قواعد بسيطة · أرقام تقديرية", "Simple rules · estimated numbers")}</small></div><button type="button" class="btn btn-sm btn-ghost" id="advReset">${icon("reset")} ${L("من جديد", "Restart")}</button></div>

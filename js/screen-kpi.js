@@ -86,14 +86,8 @@
         <div class="card-xl dark">
           <div class="kx-h"><h3>${L("المنشآت المرصودة في", "Facilities observed in")} ${esc(name)}</h3>${realTag()}</div>
           ${observedBox(w)}
-          <p class="xs dim mb0">${L("أسماء ومواقع حقيقية من خرائط Google وOpenStreetMap (18 ديسمبر 2026). «مرصودة» تعني أننا وجدناها في المصادر العامة، وليس أنها انضمت للمنصة.", "Real names and locations from Google Maps and OpenStreetMap (18 Dec 2026). «Observed» means found in public sources, not that they joined.")}</p>
+          <p class="xs dim mb0">${L("المصدر: خرائط Google وOpenStreetMap", "Source: Google Maps and OpenStreetMap")}</p>
           <a class="btn btn-cu btn-sm mt1" href="#/map">${icon("pin")} ${L("افتحها على الخريطة", "Open on the map")}</a>
-        </div>
-      </section>
-      <section class="wrap kx-sec">
-        <div class="card-xl kx-why">
-          <div>${icon("shield")}</div>
-          <p class="mb0"><b>${L("لمن هذه اللوحة؟", "Who is this for?")}</b> ${L("للجهات الحكومية والمستثمرين: أين تتركّز المواد المتبقية، وأين الطلب، وأي ولاية فيها فرصة لمصنع أو خط معالجة. الأرقام الحالية افتراضية للعرض، وتُستبدل ببيانات المنصة عند التشغيل.", "For government bodies and investors: where leftover material sits, where demand is, and which wilayat has room for a plant. Current numbers are demo values, replaced by platform data in operation.")}</p>
         </div>
       </section>`;
   }
@@ -103,9 +97,8 @@
       const w = wsel();
       return `<div class="page pg-kx">
         <section class="wrap phead3d kx-head" data-tilt-zone>
-          <p class="eyebrow">${L("لوحة مؤشرات المحافظة", "Governorate dashboard")}</p>
           ${U.h3d(L("شمال الشرقية *بالأرقام", "North Al Sharqiyah *in numbers").split(" "))}
-          <p class="lead">${L("حجم النشاط الصناعي والاقتصادي المسجّل في منصة خام، مع تصفية حسب الولاية.", "The industrial and economic activity recorded on KHAM, filtered by wilayat.")}</p>
+          <p class="lead">${L("أرقام المحافظة حسب الولاية", "Governorate numbers by wilayat")}</p>
           <div class="chips chips-s kx-filter" role="group" aria-label="${L("تصفية حسب الولاية", "Filter by wilayat")}">
             ${[["", L("كل الولايات", "All wilayat")]].concat(ORDER.map((k) => [k, M.wilName(k)])).map(([k, t]) => `<button type="button" class="chip${w === k ? " on" : ""}" data-w="${k}" aria-pressed="${w === k}">${esc(t)}</button>`).join("")}
           </div>

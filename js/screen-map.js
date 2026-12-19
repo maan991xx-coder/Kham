@@ -42,7 +42,7 @@
   function defaultInfo() {
     return `<div class="mp-info-def">
       <h3>${tr("مخلفات منشأة = مورد لمنشأة أخرى", "One site's leftovers = another's input")}</h3>
-      <p class="muted small">${tr("اضغط أي منشأة على الخريطة لترى ما يمكن أن تعرضه أو تطلبه، ومن أقرب شريك محتمل لها.", "Tap any site on the map to see what it could offer or need, and its nearest likely partner.")}</p>
+      <p class="muted small">${tr("اضغط أي منشأة", "Tap any site")}</p>
       ${flowsTable()}
     </div>`;
   }
@@ -89,9 +89,8 @@
       const tg = (k, t, cls) => `<button type="button" class="chip mp-tg${p[k] ? " on" : ""}" data-tg="${k}" aria-pressed="${!!p[k]}"><i class="mk-dot ${cls}"></i>${t}</button>`;
       return `<div class="page pg-map">
         <section class="wrap phead3d mp-head" data-tilt-zone>
-          <p class="eyebrow">${tr("شمال الشرقية شبكة صناعية مترابطة", "North Al Sharqiyah as one industrial network")}</p>
           ${U.h3d(tr("خريطة *الترابط الصناعي", "The industrial *link map").split(" "))}
-          <p class="lead">${tr("مصانع ومحاجر وكسارات وورش حقيقية في الولايات الست، ومسارات تبيّن كيف تصبح مخلفات منشأة مورداً لمنشأة أخرى.", "Real factories, quarries, crushers and workshops across the six wilayat, with routes showing how one site's leftovers become another's input.")}</p>
+          <p class="lead">${tr("مخلفات منشأة، مورد لأخرى", "One site's leftovers, another's input")}</p>
           ${stats()}
         </section>
         <section class="wrap mp-wrap">
