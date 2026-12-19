@@ -69,10 +69,10 @@
         <dl class="cert-facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
         <footer class="cert-foot">
           <div class="cert-qr">${U.qr(refNo, 92)}<small>${L("رمز تحقق تجريبي", "Demo verification code")}</small></div>
-          <div class="cert-sign"><span>${L("المشغّل", "Operator")}</span><i></i><small>${L("فريق تدوير صناعي", "Tadweer team")}</small></div>
+          <div class="cert-sign"><span>${L("توثيق هيئة البيئة", "Environment Authority")}</span><i></i><small>${L("ختم الجهة الحكومية · مقترح", "Government stamp · proposed")}</small></div>
           <div class="cert-seal" aria-hidden="true"><span>${L("تدوير", "TADWEER")}</span></div>
         </footer>
-        <p class="cert-note">${L("نموذج تجريبي من مشروع طلابي — ليست وثيقة رسمية.", "A demo from a student project — not an official document.")}</p>
+        <p class="cert-note">${L("تُوثَّق من هيئة البيئة عند التشغيل (مقترح) · هذه نسخة تجريبية.", "Verified by the Environment Authority in operation (proposed) · this is a demo copy.")}</p>
       </div>
     </article>`;
   }
@@ -121,8 +121,8 @@
               <a role="tab" href="#/certificates/buyer" class="tab${type === "buyer" ? " on" : ""}" aria-selected="${type === "buyer"}">${icon("bag")}<span><b>${L("شهادة استلام", "Receipt")}</b><small>${L("للمشتري", "for the buyer")}</small></span></a>
             </div>
             <div class="card-xl cf-card">
-              ${fromP ? `<p class="okline small">${icon("check")} ${type === "seller" || (params[1] || "").indexOf("round-") === 0 ? L("معبّأة من الجولة اللي أغلقتها", "Filled from the round you closed") : L("معبّأة من شرائك", "Filled from your purchase")}</p>` : ""}
-              <div class="row prefill">${type === "seller" ? (lr ? `<a class="chip" href="#/certificates/seller/${lr.id}">${icon("rounds")} ${L("من آخر جولة أغلقتها", "From the last round you closed")}</a>` : `<a class="chip" href="#/rounds">${icon("rounds")} ${L("أغلق جولة تجريبية أولاً", "Close a demo round first")}</a>`) : `${lr && lr.me ? `<a class="chip" href="#/certificates/buyer/round-${lr.id}">${icon("rounds")} ${L("من آخر جولة", "From the last round")}</a>` : ""}${pu ? `<a class="chip" href="#/certificates/buyer/${pu.id}">${icon("bag")} ${L("من آخر شراء", "From the last purchase")}</a>` : `<a class="chip" href="#/">${icon("bag")} ${L("اشترِ من السوق أولاً", "Buy on the market first")}</a>`}`}</div>
+              ${fromP ? `<p class="okline small">${icon("check")} ${type === "seller" || (params[1] || "").indexOf("round-") === 0 ? L("معبّأة من آخر توزيع", "Filled from the round you closed") : L("معبّأة من شرائك", "Filled from your purchase")}</p>` : ""}
+              <div class="row prefill">${type === "seller" ? (lr ? `<a class="chip" href="#/certificates/seller/${lr.id}">${icon("rounds")} ${L("من آخر توزيع", "From the last round you closed")}</a>` : `<a class="chip" href="#/rounds">${icon("rounds")} ${L("جرّب توزيع أولاً", "Close a demo round first")}</a>`) : `${lr && lr.me ? `<a class="chip" href="#/certificates/buyer/round-${lr.id}">${icon("rounds")} ${L("من آخر توزيع", "From the last round")}</a>` : ""}${pu ? `<a class="chip" href="#/certificates/buyer/${pu.id}">${icon("bag")} ${L("من آخر شراء", "From the last purchase")}</a>` : `<a class="chip" href="#/">${icon("bag")} ${L("اشترِ من السوق أولاً", "Buy on the market first")}</a>`}`}</div>
               <div id="cfBox">${form(type, d)}</div>
               <div class="row">
                 <button type="button" class="btn btn-cu" id="cGen">${icon("spark")} ${L("أنشئ الشهادة", "Generate certificate")}</button>

@@ -17,7 +17,7 @@
     const p1 = M.price(l, 1, w);
     const small = l.unit === "bag" ? M.price(l, l.bagKg / 1000, w) : null;
     return `<button type="button" class="lc reveal" style="--d:${i}" data-open="${esc(l.id)}" aria-label="${esc(L(m.ar, m.en))} — ${esc(M.wilName(l.wil))}">
-      <span class="lc-art">${texture(m.tex, l.id, 360, 220)}<span class="lc-tags">${l.demo ? U.demoTag() : `<span class="tag tag-mine">${L("عرضك", "Yours")}</span>`}${U.level(l.level)}</span>${l.round ? `<span class="lc-round">${icon("rounds")} ${L("في جولة 6 أشهر", "In a 6-month round")}</span>` : ""}</span>
+      <span class="lc-art">${texture(m.tex, l.id, 360, 220)}<span class="lc-tags">${l.demo ? U.demoTag() : `<span class="tag tag-mine">${L("عرضك", "Yours")}</span>`}${U.level(l.level)}</span>${l.round ? `<span class="lc-round">${icon("rounds")} ${L("في التوزيع", "In a 6-month round")}</span>` : ""}</span>
       <span class="lc-bd">
         <span class="lc-name">${esc(L(m.ar, m.en))}</span>
         <span class="lc-src">${icon("pin")} ${esc(L(l.sAr || "", l.sEn || l.sAr || ""))} · ${esc(M.wilName(l.wil))}</span>
@@ -103,7 +103,7 @@
       <div id="shOut" aria-live="polite"></div>
       <div class="row sh-actions">
         <button type="button" class="btn btn-cu" id="shBuy">${icon("bag")} ${L("اشترِ بالتجزئة", "Buy retail")}</button>
-        ${r ? `<a class="btn btn-ghost" href="#/rounds/${r.id}">${icon("rounds")} ${L("أو ادخل جولة التوزيع", "Or join the round")}</a>` : ""}
+        ${r ? `<a class="btn btn-ghost" href="#/rounds/${r.id}">${icon("rounds")} ${L("أو ادخل التوزيع", "Or join the round")}</a>` : ""}
       </div>
       <p class="xs muted mb0">${U.commissionNote()} · ${L("الطلب هنا مثال للعرض، ما فيه دفع حقيقي.", "Ordering here is a demo; no real payment.")}</p>`, (b) => {
       const inp = $("#shQty", b);
