@@ -4,10 +4,13 @@
 
 النطاق: الولايات الست فقط (إبراء، المضيبي ومعها سناو، بدية، القابل، وادي بني خالد، دماء والطائيين).
 
-## الصفحات الأربع
+## الصفحات السبع
 
 | الصفحة | وش تسوي |
 |---|---|
+| **السوق العكسي** `#/requests` | المصنع ينشر طلب شراء (المادة والكمية والولاية)، والموردين يقدّمون عروضهم، والمصنع يختار الأنسب. |
+| **خريطة الترابط** `#/map` | منشآت شمال الشرقية على خريطة تضاريس، مع مين ممكن يورّد لمين. الخريطة تشتغل بدون إنترنت، وطبقة الشوارع والأقمار الصناعية تحتاج إنترنت. |
+| **المؤشرات** `#/dashboard` | أرقام المحافظة مع تصفية حسب الولاية (بيانات افتراضية). |
 | **السوق** `#/` | التجار يعرضون المواد اللي زادت عندهم، والمشتري يتصفح ويشتري بالكيس أو بالطن. |
 | **جولة التوزيع** `#/rounds` | كل 6 أشهر المصنع يحط كمية كبيرة، وكل مشتري يحط مبلغ (من 10 ر.ع) وياخذ كمية حسب مبلغه. |
 | **المستشار الذكي** `#/advisor` | تقول له شغلك وكم تحتاج، يقترح أنسب مادة، ويقدّر تكلفة المعالجة البسيطة، ويقارن بسعر السوق. |
@@ -41,7 +44,7 @@
 
 ## التشغيل
 
-موقع ثابت بدون أي مكتبات خارجية ويشتغل بدون إنترنت. افتح `index.html` أو شغّل أي خادم ملفات:
+موقع ثابت يشتغل بدون إنترنت. المكتبة الوحيدة Leaflet للخريطة، وهي محفوظة داخل المستودع في `vendor/`. افتح `index.html` أو شغّل أي خادم ملفات:
 
 ```
 python3 -m http.server
@@ -58,4 +61,4 @@ python3 -m http.server
 
 ---
 
-**English:** A retail market for leftover raw materials in North Al Sharqiyah, Oman. Four pages: market listings, a 6-month pro-rata distribution round (not an auction), a rule-based advisor with processing-cost and market-price comparison, and printable certificates for the selling factory and the buyer. Price = material + transport + 6% operator fee (proposed). All data is demo.
+**English:** A retail market for leftover raw materials in North Al Sharqiyah, Oman. Seven pages: a reverse market (purchase requests and supplier offers), an industrial link map, a governorate dashboard, market listings, a 6-month pro-rata distribution round (not an auction), a rule-based advisor with processing-cost and market-price comparison, and printable certificates for the selling factory and the buyer. Price = material + transport + 6% operator fee (proposed). All data is demo.

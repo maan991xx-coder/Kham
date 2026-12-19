@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>تدوير صناعي — سوق بالتجزئة للمواد الخام المتبقية في شمال الشرقية</title>
 <meta name="description" content="تدوير صناعي: سوق بالتجزئة للمواد الخام المتبقية من مصانع ومحاجر شمال الشرقية بعُمان. اشترِ بالكيس أو بالطن، ادخل جولة التوزيع كل 6 أشهر بمبلغ من 10 ر.ع، اسأل المستشار الذكي، واطبع شهادات التخلّص والاستلام. السعر = المادة + النقل + عمولة المشغّل (6% مقترح). نموذج أولي لفريق طلابي.">
-<meta name="claude:search" content="تدوير صناعي: سوق بالتجزئة للمواد الخام المتبقية في شمال الشرقية (إبراء، المضيبي ومعها سناو، بدية، القابل، وادي بني خالد، دماء والطائيين). أربع صفحات: السوق، جولة التوزيع كل 6 أشهر، المستشار الذكي، الشهادات.">
+<meta name="claude:search" content="تدوير صناعي (خام): منصة للمواد الخام المتبقية في شمال الشرقية بعُمان. سبع صفحات: السوق العكسي لطلبات الشراء وعروض الموردين، خريطة الترابط الصناعي بمنشآت مرصودة حقيقية وتضاريس، لوحة مؤشرات المحافظة مع تصفية حسب الولاية، السوق، جولة التوزيع، المستشار، الشهادات. البيانات التجارية نموذجية.">
 <meta name="theme-color" content="#1E2227">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
@@ -15,6 +15,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="stylesheet" href="css/app.css">
 <link rel="stylesheet" href="css/retail.css">
+<link rel="stylesheet" href="vendor/leaflet.css">
+<link rel="stylesheet" href="css/kham-plus.css">
 </head>
 <body>
 <a class="skip" href="#app">تخطَّ إلى المحتوى</a>
@@ -52,6 +54,13 @@
 <script src="js/screen-rounds.js"></script>
 <script src="js/screen-advisor.js"></script>
 <script src="js/screen-certs.js"></script>
+<script src="vendor/leaflet.js"></script>
+<script src="js/kham-geo.js"></script>
+<script src="js/kham-relief.js"></script>
+<script src="js/network.js"></script>
+<script src="js/screen-reverse.js"></script>
+<script src="js/screen-map.js"></script>
+<script src="js/screen-kpi.js"></script>
 <script>
   (function () {
     try {

@@ -1,8 +1,9 @@
 /* Tadweer — cache-first service worker for local files */
-const CACHE = "tadweer-v5-retail";
+const CACHE = "kham-v6-network";
 const ASSETS = ["./", "./index.html", "./css/app.css", "./css/retail.css",
   "./js/lib.js", "./js/rounds.js", "./js/market.js", "./js/ui.js", "./js/app.js",
   "./js/screen-market.js", "./js/screen-rounds.js", "./js/screen-advisor.js", "./js/screen-certs.js",
+  "./css/kham-plus.css", "./vendor/leaflet.css", "./vendor/leaflet.js", "./js/kham-geo.js", "./js/kham-relief.js", "./js/network.js", "./js/screen-reverse.js", "./js/screen-map.js", "./js/screen-kpi.js",
   "./fonts/thmanyah-serif-text-Regular.woff2", "./fonts/thmanyah-serif-text-Bold.woff2", "./manifest.webmanifest",
   "./icons/icon.svg", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/maskable-512.png"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting())); });
